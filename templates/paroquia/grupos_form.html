@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.nome_grupo.id_for_label }}" class="form-label">
+                                        {{ form.nome_grupo.label }}
+                                    </label>
+                                    {{ form.nome_grupo }}
+                                    {% if form.nome_grupo.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.nome_grupo.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.nome_grupo.help_text %}
+                                        <div class="form-text">{{ form.nome_grupo.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        {{ form.ativo }}
+                                        <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                            {{ form.ativo.label }}
+                                        </label>
+                                    </div>
+                                    {% if form.ativo.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.ativo.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.eventos.id_for_label }}" class="form-label">
+                                {{ form.eventos.label }}
+                            </label>
+                            {{ form.eventos }}
+                            {% if form.eventos.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.eventos.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.eventos.help_text %}
+                                <div class="form-text">{{ form.eventos.help_text }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'grupos_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>
+                                    Voltar
+                                </a>
+                                <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-home me-1"></i>
+                                    Área Admin
+                                </a>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-danger" onclick="confirmarSaida()">
+                                    <i class="fas fa-times me-1"></i>
+                                    Sair
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    {{ action }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarSaida() {
+    if (confirm('Tem certeza que deseja sair? As alterações não salvas serão perdidas.')) {
+        window.location.href = "{% url 'grupos_list' %}";
+    }
+}
+
+// Detectar mudanças no formulário
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const formInputs = form.querySelectorAll('input, select, textarea');
+    let formChanged = false;
+
+    // Detectar mudanças nos campos
+    formInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            formChanged = true;
+        });
+        input.addEventListener('input', function() {
+            formChanged = true;
+        });
+    });
+
+    // Avisar antes de sair se houver mudanças
+    window.addEventListener('beforeunload', function(e) {
+        if (formChanged) {
+            e.preventDefault();
+            e.returnValue = 'Você tem alterações não salvas. Tem certeza que deseja sair?';
+        }
+    });
+
+    // Resetar flag quando o formulário for enviado
+    form.addEventListener('submit', function() {
+        formChanged = false;
+    });
+});
+</script>
+{% endblock %} 

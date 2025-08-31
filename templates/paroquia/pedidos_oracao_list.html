@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if is_admin %}
+        Pedidos de Orações - Administração
+    {% else %}
+        Meus Pedidos de Orações
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    {% if is_admin %}
+                        <i class="fas fa-praying-hands text-primary"></i> Pedidos de Orações - Administração
+                    {% else %}
+                        <i class="fas fa-praying-hands text-primary"></i> Meus Pedidos de Orações
+                    {% endif %}
+                </h2>
+                <div>
+                    {% if is_admin %}
+                        <a href="{% url 'admin_area' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+                    {% else %}
+                        <a href="{% url 'servicos' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+                    {% endif %}
+                    <a href="{% if is_admin %}{% url 'pedidos_oracao_create' %}{% else %}{% url 'pedidos_oracao_create' %}{% endif %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Novo Pedido
+                    </a>
+                    <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_dashboard' %}{% else %}{% url 'pedidos_oracao_dashboard' %}{% endif %}" class="btn btn-info">
+                        <i class="fas fa-chart-bar"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total de Pedidos</h5>
+                            <h3>{{ total_pedidos }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Pendentes</h5>
+                            <h3>{{ pedidos_pendentes }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Realizados</h5>
+                            <h3>{{ pedidos_realizados }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Busca -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search"></i> Buscar Pedidos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            {{ search_form.nome_solicitante.label_tag }}
+                            {{ search_form.nome_solicitante }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ search_form.tipo_oracao.label_tag }}
+                            {{ search_form.tipo_oracao }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.status.label_tag }}
+                            {{ search_form.status }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.data_inicio.label_tag }}
+                            {{ search_form.data_inicio }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.data_fim.label_tag }}
+                            {{ search_form.data_fim }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                            <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_list' %}{% else %}{% url 'pedidos_oracao_list' %}{% endif %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Limpar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Pedidos -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Lista de Pedidos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Nome do Solicitante</th>
+                                        <th>Telefone</th>
+                                        <th>Tipo de Oração</th>
+                                        <th>Data do Pedido</th>
+                                        <th>Status</th>
+                                        {% if is_admin %}
+                                            <th>Usuário</th>
+                                        {% endif %}
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pedido in page_obj %}
+                                    <tr>
+                                        <td>{{ pedido.nome_solicitante }}</td>
+                                        <td>{{ pedido.telefone_pedinte }}</td>
+                                        <td>{{ pedido.tipo_oracao }}</td>
+                                        <td>{{ pedido.data_pedido|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ pedido.get_status_class }}">
+                                                {{ pedido.get_status_display }}
+                                            </span>
+                                        </td>
+                                        {% if is_admin %}
+                                            <td>{{ pedido.usuario.username }}</td>
+                                        {% endif %}
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_detail' pedido.pk %}{% else %}{% url 'pedidos_oracao_detail' pedido.pk %}{% endif %}" 
+                                                   class="btn btn-sm btn-info" title="Ver detalhes">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_update' pedido.pk %}{% else %}{% url 'pedidos_oracao_update' pedido.pk %}{% endif %}" 
+                                                   class="btn btn-sm btn-warning" title="Editar">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_delete' pedido.pk %}{% else %}{% url 'pedidos_oracao_delete' pedido.pk %}{% endif %}" 
+                                                   class="btn btn-sm btn-danger" title="Excluir">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginação -->
+                        {% if page_obj.has_other_pages %}
+                        <nav aria-label="Paginação">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                        <div class="text-center mt-3">
+                            <p class="text-muted">
+                                Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} pedidos
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-praying-hands fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Nenhum pedido encontrado</h4>
+                            <p class="text-muted">
+                                {% if is_admin %}
+                                    Não há pedidos de orações cadastrados no sistema.
+                                {% else %}
+                                    Você ainda não fez nenhum pedido de oração.
+                                    <br>
+                                    <a href="{% url 'pedidos_oracao_create' %}" class="btn btn-success mt-2">
+                                        <i class="fas fa-plus"></i> Fazer Primeiro Pedido
+                                    </a>
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

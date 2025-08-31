@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% if acesso_negado %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-lock fa-4x text-warning mb-4"></i>
+                    <h2 class="mb-3 text-warning">Acesso Restrito</h2>
+                    <p class="lead">Por favor, faça seu login para ter acesso a esta funcionalidade.</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Fazer Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="container-fluid p-0">
+    <!-- Hero Section -->
+    <div class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-church me-3"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="lead mb-4">Preencha os dados da celebração</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <a href="{% url 'celebracao_publico_list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Voltar às Celebrações
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-edit me-2"></i>
+                            Dados da Celebração
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                                                {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Por favor, corrija os erros abaixo.
+                        </div>
+                        
+                        <!-- Debug: Mostrar erros específicos -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-bug me-2"></i>Detalhes dos Erros:</h6>
+                            {% for field, errors in form.errors.items %}
+                                <strong>{{ field }}:</strong>
+                                {% for error in errors %}
+                                    <span class="text-danger">{{ error }}</span><br>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <form method="post" autocomplete="off">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <!-- Tipo de Celebração -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.tipo_celebracao.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-church me-2 text-primary"></i>
+                                        Tipo de Celebração *
+                                    </label>
+                                    {{ form.tipo_celebracao }}
+                                    {% if form.tipo_celebracao.errors %}
+                                    <div class="text-danger small">{{ form.tipo_celebracao.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Data da Celebração -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.data_celebracao.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-calendar me-2 text-primary"></i>
+                                        Data da Celebração *
+                                    </label>
+                                    {{ form.data_celebracao }}
+                                    {% if form.data_celebracao.errors %}
+                                    <div class="text-danger small">{{ form.data_celebracao.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Horário -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.horario.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-clock me-2 text-primary"></i>
+                                        Horário *
+                                    </label>
+                                    {{ form.horario }}
+                                    {% if form.horario.errors %}
+                                    <div class="text-danger small">{{ form.horario.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Local -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.local.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                        Local
+                                    </label>
+                                    {{ form.local }}
+                                    {% if form.local.errors %}
+                                    <div class="text-danger small">{{ form.local.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Nome do Solicitante -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.nome_solicitante.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-user me-2 text-primary"></i>
+                                        Nome do Solicitante *
+                                    </label>
+                                    {{ form.nome_solicitante }}
+                                    {% if form.nome_solicitante.errors %}
+                                    <div class="text-danger small">{{ form.nome_solicitante.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Telefone -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.telefone.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-phone me-2 text-primary"></i>
+                                        Telefone *
+                                    </label>
+                                    {{ form.telefone }}
+                                    {% if form.telefone.errors %}
+                                    <div class="text-danger small">{{ form.telefone.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-envelope me-2 text-primary"></i>
+                                        E-mail
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                    <div class="text-danger small">{{ form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Número de Participantes -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.participantes.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-users me-2 text-primary"></i>
+                                        Número de Participantes
+                                    </label>
+                                    {{ form.participantes }}
+                                    {% if form.participantes.errors %}
+                                    <div class="text-danger small">{{ form.participantes.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Observações -->
+                                <div class="col-12 mb-3">
+                                    <label for="{{ form.observacoes.id_for_label }}" class="form-label fw-bold">
+                                        <i class="fas fa-sticky-note me-2 text-primary"></i>
+                                        Observações
+                                    </label>
+                                    {{ form.observacoes }}
+                                    {% if form.observacoes.errors %}
+                                    <div class="text-danger small">{{ form.observacoes.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a href="{% url 'celebracao_publico_list' %}" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>
+                                    Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>
+                                    Salvar Celebração
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hero-section {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s ease;
+    padding: 0.75rem 1rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+}
+
+textarea.form-control {
+    min-height: 120px;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+</style>
+
+<script>
+// Máscara para telefone
+document.getElementById('{{ form.telefone.id_for_label }}').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 11) {
+        value = value.substring(0, 11);
+    }
+    e.target.value = value;
+});
+
+// Configuração simples para campo de data (usando date picker nativo)
+document.addEventListener('DOMContentLoaded', function() {
+    const dataField = document.getElementById('{{ form.data_celebracao.id_for_label }}');
+    if (dataField) {
+        // Definir data mínima como hoje
+        const hoje = new Date().toISOString().split('T')[0];
+        dataField.setAttribute('min', hoje);
+        
+        // Definir data padrão como hoje + 7 dias
+        const dataPadrao = new Date();
+        dataPadrao.setDate(dataPadrao.getDate() + 7);
+        dataField.value = dataPadrao.toISOString().split('T')[0];
+    }
+    
+
+});
+</script>
+{% endif %}
+{% endblock %} 

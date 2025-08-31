@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detalhes do Pedido de Oração - {{ paroquia.nome_paroquia|default:"Paróquia" }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabeçalho -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-pray text-primary me-2"></i>
+                        Detalhes do Pedido de Oração
+                    </h2>
+                    <p class="text-muted mb-0">Visualize as informações completas do seu pedido</p>
+                </div>
+                <div>
+                    <a href="{% url 'pedidos_oracao_publico_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar à Lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalhes do Pedido -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Informações do Pedido
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Nome do Solicitante -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user me-1 text-primary"></i>
+                                Nome do Solicitante:
+                            </label>
+                            <p class="mb-0">{{ pedido.nome_solicitante }}</p>
+                        </div>
+
+                        <!-- Telefone -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-phone me-1 text-primary"></i>
+                                Telefone:
+                            </label>
+                            <p class="mb-0">{{ pedido.telefone_pedinte }}</p>
+                        </div>
+
+                        <!-- Data do Pedido -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-calendar me-1 text-primary"></i>
+                                Data do Pedido:
+                            </label>
+                            <p class="mb-0">{{ pedido.data_pedido|date:"d/m/Y" }}</p>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-info-circle me-1 text-primary"></i>
+                                Status:
+                            </label>
+                            <p class="mb-0">
+                                {% if pedido.status == 'PENDENTE' %}
+                                    <span class="badge bg-warning text-dark">Pendente</span>
+                                {% elif pedido.status == 'AGENDADO' %}
+                                    <span class="badge bg-info">Agendado</span>
+                                {% elif pedido.status == 'REALIZADO' %}
+                                    <span class="badge bg-success">Realizado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ pedido.status }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Tipo de Oração -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-heart me-1 text-primary"></i>
+                                Tipo de Oração:
+                            </label>
+                            <p class="mb-0">{{ pedido.tipo_oracao }}</p>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i>
+                                Descrição:
+                            </label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ pedido.descricao|linebreaks }}
+                            </div>
+                        </div>
+
+                        <!-- Data de Criação -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-clock me-1 text-primary"></i>
+                                Data de Criação:
+                            </label>
+                            <p class="mb-0">{{ pedido.data_criacao|date:"d/m/Y H:i" }}</p>
+                        </div>
+
+                        <!-- Última Atualização -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-edit me-1 text-primary"></i>
+                                Última Atualização:
+                            </label>
+                            <p class="mb-0">{{ pedido.data_atualizacao|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Ações Disponíveis
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'pedidos_oracao_publico_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Voltar à Lista
+                        </a>
+                        
+                        <div class="btn-group" role="group">
+                            {% if pedido.status not in 'AGENDADO,REALIZADO' %}
+                                <a href="{% url 'pedidos_oracao_publico_update' pedido.pk %}" 
+                                   class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i>Editar
+                                </a>
+                                <a href="{% url 'pedidos_oracao_publico_delete' pedido.pk %}" 
+                                   class="btn btn-danger">
+                                    <i class="fas fa-trash me-2"></i>Excluir
+                                </a>
+                            {% else %}
+                                <button class="btn btn-warning" disabled title="Não é possível editar pedidos com este status">
+                                    <i class="fas fa-edit me-2"></i>Editar
+                                </button>
+                                <button class="btn btn-danger" disabled title="Não é possível excluir pedidos com este status">
+                                    <i class="fas fa-trash me-2"></i>Excluir
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações sobre Status -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Sobre o Status do Pedido
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if pedido.status == 'PENDENTE' %}
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-clock me-2"></i>Pedido Pendente</h6>
+                            <p class="mb-0">Seu pedido foi recebido e está aguardando processamento pela equipe da paróquia. Você será notificado quando houver atualizações.</p>
+                        </div>
+                    {% elif pedido.status == 'AGENDADO' %}
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-calendar-check me-2"></i>Pedido Agendado</h6>
+                            <p class="mb-0">Seu pedido foi agendado para ser realizado. A equipe da paróquia entrará em contato para confirmar os detalhes.</p>
+                        </div>
+                    {% elif pedido.status == 'REALIZADO' %}
+                        <div class="alert alert-success">
+                            <h6><i class="fas fa-check-circle me-2"></i>Pedido Realizado</h6>
+                            <p class="mb-0">Seu pedido foi realizado com sucesso! Agradecemos sua confiança em nossa comunidade de fé.</p>
+                        </div>
+                    {% endif %}
+                    
+                    <hr>
+                    <small class="text-muted">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        Pedidos com status "Agendado" ou "Realizado" não podem ser editados ou excluídos.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

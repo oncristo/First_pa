@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirmar Função - {{ funcao.funcao }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-check me-2"></i>Confirmar Função
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>Confirmação de Função</h6>
+                        <p class="mb-0">Você está confirmando esta função para a missa.</p>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Informações da Função</h6>
+                        <p class="mb-1"><strong>Função:</strong> {{ funcao.funcao }}</p>
+                        {% if funcao.membro %}
+                            <p class="mb-1"><strong>Membro:</strong> {{ funcao.membro.nome_completo }}</p>
+                        {% else %}
+                            <p class="mb-1"><strong>Membro:</strong> <span class="text-warning">Sem membro atribuído</span></p>
+                        {% endif %}
+                        <p class="mb-1"><strong>Missa:</strong> {{ missa.data|date:"d/m/Y" }} às {{ missa.horario|time:"H:i" }}</p>
+                        <p class="mb-0"><strong>Ordem:</strong> {{ funcao.ordem }}</p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'escala_mensal_celebracao' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-2"></i>Confirmar Função
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

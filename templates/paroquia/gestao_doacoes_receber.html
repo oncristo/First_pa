@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Marcar como Recebido{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-check-circle me-2"></i>Marcar como Recebido</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Informações da Doação -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>Informações da Doação</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Dizimista:</strong> {{ doacao.dizimista.nome }}<br>
+                                <strong>Telefone:</strong> {{ doacao.dizimista.telefone }}<br>
+                                <strong>Tipo:</strong> {{ doacao.get_tipo_display }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Valor:</strong> R$ {{ doacao.valor|floatformat:2 }}<br>
+                                <strong>Vencimento:</strong> {{ doacao.data_vencimento|date:"d/m/Y" }}<br>
+                                <strong>Status Atual:</strong> 
+                                <span class="badge bg-{{ doacao.get_status_class }}">{{ doacao.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Recebimento -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="data_recebimento" class="form-label">
+                                    <i class="fas fa-calendar-check me-1"></i>Data de Recebimento *
+                                </label>
+                                <input type="date" name="data_recebimento" id="data_recebimento" 
+                                       class="form-control" required 
+                                       value="{% now 'Y-m-d' %}">
+                                <small class="form-text text-muted">Data em que a doação foi recebida</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="forma_pagamento" class="form-label">
+                                    <i class="fas fa-credit-card me-1"></i>Forma de Pagamento *
+                                </label>
+                                <select name="forma_pagamento" id="forma_pagamento" class="form-control" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="DINHEIRO">Dinheiro</option>
+                                    <option value="PIX">PIX</option>
+                                    <option value="CARTAO">Cartão</option>
+                                    <option value="TRANSFERENCIA">Transferência</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                    <option value="OUTRO">Outro</option>
+                                </select>
+                                <small class="form-text text-muted">Como a doação foi paga</small>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row mt-4">
+                            <div class="col-md-12 text-center">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check me-2"></i>Confirmar Recebimento
+                                </button>
+                                <a href="{% url 'gestao_doacoes_list' %}" class="btn btn-secondary btn-lg ms-2">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Definir data atual como padrão
+document.addEventListener('DOMContentLoaded', function() {
+    const hoje = new Date().toISOString().split('T')[0];
+    document.getElementById('data_recebimento').value = hoje;
+});
+</script>
+{% endblock %} 

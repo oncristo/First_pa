@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="form-header">
+        <h1 class="form-title">Agenda Mensal de Missas</h1>
+        <p class="form-subtitle">Selecione o mês e ano para gerar a agenda de missas baseada nos horários fixos da paróquia</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" class="form-section">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.mes.id_for_label }}">{{ form.mes.label }}</label>
+                            {{ form.mes }}
+                            {% if form.mes.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.mes.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.ano.id_for_label }}">{{ form.ano.label }}</label>
+                            {{ form.ano }}
+                            {% if form.ano.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.ano.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-plus me-2"></i>Gerar Agenda Mensal
+                            </button>
+                            <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Voltar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eventos da Paróquia{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Cabeçalho -->
+            <div class="text-center mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar ao Início
+                    </a>
+                    <div></div> <!-- Espaçador -->
+                </div>
+                <h1 class="display-4 text-primary">
+                    <i class="fas fa-calendar-alt"></i> Eventos da Paróquia
+                </h1>
+                <p class="lead text-muted">Confira nossa programação de eventos e celebrações</p>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white text-center">
+                        <div class="card-body">
+                            <h4>{{ total_eventos }}</h4>
+                            <p class="mb-0">Eventos Programados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white text-center">
+                        <div class="card-body">
+                            <h4>{{ eventos_este_mes }}</h4>
+                            <p class="mb-0">Este Mês</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white text-center">
+                        <div class="card-body">
+                            <h4>{{ mes_atual|date:"F" }}</h4>
+                            <p class="mb-0">Mês Atual</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter"></i> Filtrar Eventos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Mês:</label>
+                            <select name="mes" class="form-control">
+                                <option value="">Todos os meses</option>
+                                <option value="1" {% if mes_atual == 1 %}selected{% endif %}>Janeiro</option>
+                                <option value="2" {% if mes_atual == 2 %}selected{% endif %}>Fevereiro</option>
+                                <option value="3" {% if mes_atual == 3 %}selected{% endif %}>Março</option>
+                                <option value="4" {% if mes_atual == 4 %}selected{% endif %}>Abril</option>
+                                <option value="5" {% if mes_atual == 5 %}selected{% endif %}>Maio</option>
+                                <option value="6" {% if mes_atual == 6 %}selected{% endif %}>Junho</option>
+                                <option value="7" {% if mes_atual == 7 %}selected{% endif %}>Julho</option>
+                                <option value="8" {% if mes_atual == 8 %}selected{% endif %}>Agosto</option>
+                                <option value="9" {% if mes_atual == 9 %}selected{% endif %}>Setembro</option>
+                                <option value="10" {% if mes_atual == 10 %}selected{% endif %}>Outubro</option>
+                                <option value="11" {% if mes_atual == 11 %}selected{% endif %}>Novembro</option>
+                                <option value="12" {% if mes_atual == 12 %}selected{% endif %}>Dezembro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Ano:</label>
+                            <select name="ano" class="form-control">
+                                <option value="">Todos os anos</option>
+                                <option value="{{ ano_atual }}" {% if ano_atual %}selected{% endif %}>{{ ano_atual }}</option>
+                                <option value="{{ ano_atual|add:1 }}">{{ ano_atual|add:1 }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                            <a href="{% url 'eventos_publico' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Limpar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Eventos -->
+            {% if eventos_por_mes %}
+                {% for mes_ano, eventos in eventos_por_mes.items %}
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar-month"></i> {{ mes_ano }}
+                            <span class="badge bg-light text-dark ms-2">{{ eventos.count }}</span>
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for evento in eventos %}
+                            <div class="col-lg-6 mb-3">
+                                <div class="card h-100 border-{{ evento.get_status_class }}">
+                                    <div class="card-header">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">
+                                                <i class="{{ evento.get_tipo_icon }}"></i> {{ evento.titulo }}
+                                            </h6>
+                                            <span class="badge bg-{{ evento.get_status_class }}">
+                                                {{ evento.get_status_display }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p class="mb-1">
+                                                    <i class="fas fa-calendar text-primary"></i>
+                                                    <strong>Data:</strong><br>
+                                                    {{ evento.data_inicio|date:"d/m/Y" }} ({{ evento.data_inicio|date:"l" }})
+                                                </p>
+                                                {% if evento.hora_inicio %}
+                                                <p class="mb-1">
+                                                    <i class="fas fa-clock text-warning"></i>
+                                                    <strong>Hora:</strong><br>
+                                                    {{ evento.hora_inicio|time:"H:i" }}
+                                                </p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-1">
+                                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                                    <strong>Local:</strong><br>
+                                                    {{ evento.local }}
+                                                </p>
+                                                {% if evento.responsavel %}
+                                                <p class="mb-1">
+                                                    <i class="fas fa-user text-success"></i>
+                                                    <strong>Responsável:</strong><br>
+                                                    {{ evento.responsavel }}
+                                                </p>
+                                                {% endif %}
+                                                {% if evento.plano_acao %}
+                                                <p class="mb-1">
+                                                    <i class="fas fa-list-check text-info"></i>
+                                                    <strong>Plano de Ação:</strong><br>
+                                                    <span class="badge bg-info">{{ evento.plano_acao.titulo_plano }}</span>
+                                                </p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        {% if evento.descricao %}
+                                        <hr>
+                                        <p class="mb-0">
+                                            <i class="fas fa-align-left text-info"></i>
+                                            <strong>Descrição:</strong><br>
+                                            {{ evento.descricao|truncatewords:20 }}
+                                        </p>
+                                        {% endif %}
+                                        
+                                        {% if evento.participantes_esperados %}
+                                        <hr>
+                                        <p class="mb-0">
+                                            <i class="fas fa-users text-primary"></i>
+                                            <strong>Participantes esperados:</strong> {{ evento.participantes_esperados }} pessoas
+                                        </p>
+                                        {% endif %}
+                                        
+                                        {% if evento.plano_acao %}
+                                        <hr>
+                                        <div class="mb-2">
+                                            <p class="mb-2">
+                                                <i class="fas fa-list-check text-info"></i>
+                                                <strong>Ações do Plano:</strong>
+                                            </p>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-striped">
+                                                    <thead class="table-dark">
+                                                        <tr>
+                                                            <th width="20%">Hora</th>
+                                                            <th width="80%">Ação</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for item in evento.plano_acao.caditemplano_set.all %}
+                                                        <tr>
+                                                            <td><strong>{{ item.hora|time:"H:i"|default:"Sem hora" }}</strong></td>
+                                                            <td>{{ item.itemacao }}</td>
+                                                        </tr>
+                                                        {% empty %}
+                                                        <tr>
+                                                            <td colspan="2" class="text-center text-muted">
+                                                                <small>Nenhuma ação cadastrada</small>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-tag"></i> {{ evento.get_tipo_display }}
+                                            </small>
+                                            {% if evento.is_hoje %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-star"></i> Hoje!
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Nenhum evento encontrado</h4>
+                        <p class="text-muted">Não há eventos programados para o período selecionado.</p>
+                        <a href="{% url 'eventos_publico' %}" class="btn btn-primary">
+                            <i class="fas fa-refresh"></i> Ver Todos os Eventos
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Links Úteis -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-link text-info"></i> Links Úteis
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <a href="{% url 'horarios_missas_publico' %}" class="btn btn-outline-primary w-100 mb-2">
+                                        <i class="fas fa-church"></i> Horários de Missa
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="{% url 'paroquia_info_publico' %}" class="btn btn-outline-info w-100 mb-2">
+                                        <i class="fas fa-info-circle"></i> Informações da Paróquia
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="{% url 'eventos_calendario_publico' %}" class="btn btn-outline-success w-100 mb-2">
+                                        <i class="fas fa-calendar-alt"></i> Ver Calendário
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

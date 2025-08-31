@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão - {{ paroquia.nome_paroquia|default:"Paróquia" }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabeçalho -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-exclamation-triangle text-danger me-2"></i>
+                        Confirmar Exclusão
+                    </h2>
+                    <p class="text-muted mb-0">Confirme a exclusão do pedido de oração</p>
+                </div>
+                <div>
+                    <a href="{% url 'pedidos_oracao_publico_detail' pedido.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmação -->
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trash me-2"></i>
+                        Confirmar Exclusão
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Atenção!</h6>
+                        <p class="mb-0">Você está prestes a excluir o seguinte pedido de oração:</p>
+                    </div>
+
+                    <!-- Informações do Pedido -->
+                    <div class="border rounded p-3 mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Nome:</strong><br>
+                                {{ pedido.nome_solicitante }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Data:</strong><br>
+                                {{ pedido.data_pedido|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Tipo:</strong><br>
+                                {{ pedido.tipo_oracao }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Status:</strong><br>
+                                {% if pedido.status == 'PENDENTE' %}
+                                    <span class="badge bg-warning text-dark">Pendente</span>
+                                {% elif pedido.status == 'AGENDADO' %}
+                                    <span class="badge bg-info">Agendado</span>
+                                {% elif pedido.status == 'REALIZADO' %}
+                                    <span class="badge bg-success">Realizado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ pedido.status }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <strong>Descrição:</strong><br>
+                                <small class="text-muted">{{ pedido.descricao|truncatewords:20 }}</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-info-circle me-2"></i>Esta ação não pode ser desfeita!</h6>
+                        <p class="mb-0">Após a exclusão, este pedido de oração será removido permanentemente do sistema.</p>
+                    </div>
+
+                    <!-- Formulário de Confirmação -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'pedidos_oracao_publico_detail' pedido.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Informações Importantes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>A exclusão é permanente e não pode ser desfeita</li>
+                        <li>Se você tem dúvidas, entre em contato com a paróquia</li>
+                        <li>Você pode criar um novo pedido a qualquer momento</li>
+                        <li>Pedidos com status "Agendado" ou "Realizado" não podem ser excluídos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

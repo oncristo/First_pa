@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Membros - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar"></i> Dashboard de Membros</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'membros_list' %}" class="btn btn-primary">
+                        <i class="fas fa-users"></i> Ver Todos os Membros
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cards de estatísticas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Total de Membros</h5>
+                                    <h2>{{ total_membros }}</h2>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% for status in membros_por_status %}
+                <div class="col-md-3">
+                    <div class="card {% if status.status == 'PENDENTE' %}bg-warning{% elif status.status == 'ATIVO' %}bg-success{% else %}bg-secondary{% endif %} text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">
+                                        {% if status.status == 'PENDENTE' %}Pendentes
+                                        {% elif status.status == 'ATIVO' %}Ativos
+                                        {% else %}Inativos{% endif %}
+                                    </h5>
+                                    <h2>{{ status.count }}</h2>
+                                </div>
+                                <div class="align-self-center">
+                                    {% if status.status == 'PENDENTE' %}
+                                        <i class="fas fa-clock fa-2x"></i>
+                                    {% elif status.status == 'ATIVO' %}
+                                        <i class="fas fa-check-circle fa-2x"></i>
+                                    {% else %}
+                                        <i class="fas fa-times-circle fa-2x"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Gráficos e tabelas -->
+            <div class="row">
+                <!-- Membros por grupo -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-pie"></i> Membros por Grupo</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if membros_por_grupo %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Grupo</th>
+                                                <th>Membros</th>
+                                                <th>%</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for grupo in membros_por_grupo %}
+                                            <tr>
+                                                <td>{{ grupo.grupo__nome_grupo }}</td>
+                                                <td>{{ grupo.count }}</td>
+                                                <td>
+                                                    {% widthratio grupo.count total_membros 100 %}%
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted text-center py-3">
+                                    <i class="fas fa-info-circle"></i>
+                                    Nenhum membro atribuído a grupos ainda.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações rápidas -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-bolt"></i> Ações Rápidas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'membros_list' %}?status=PENDENTE" class="btn btn-warning">
+                                    <i class="fas fa-clock"></i> Ver Membros Pendentes
+                                </a>
+                                <a href="{% url 'membros_list' %}?status=ATIVO" class="btn btn-success">
+                                    <i class="fas fa-check-circle"></i> Ver Membros Ativos
+                                </a>
+                                <a href="{% url 'grupos_list' %}" class="btn btn-info">
+                                    <i class="fas fa-users"></i> Gerenciar Grupos
+                                </a>
+                                <a href="{% url 'funcoes_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-tasks"></i> Gerenciar Funções
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo recente -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-history"></i> Resumo do Sistema</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-user-plus fa-2x text-primary mb-2"></i>
+                                        <h6>Cadastros Pendentes</h6>
+                                        <p class="text-muted">Membros aguardando aprovação</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-user-check fa-2x text-success mb-2"></i>
+                                        <h6>Membros Ativos</h6>
+                                        <p class="text-muted">Participando de grupos e funções</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-user-times fa-2x text-secondary mb-2"></i>
+                                        <h6>Membros Inativos</h6>
+                                        <p class="text-muted">Não participando atualmente</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

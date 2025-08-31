@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendário {{ nome_mes }} {{ ano }} - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-alt"></i> Calendário de Missas - {{ nome_mes }} {{ ano }}</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'missas_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cabeçalho do calendário -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0 text-center">{{ nome_mes }} {{ ano }}</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Dias da semana -->
+                    <div class="row text-center mb-3">
+                        <div class="col">Dom</div>
+                        <div class="col">Seg</div>
+                        <div class="col">Ter</div>
+                        <div class="col">Qua</div>
+                        <div class="col">Qui</div>
+                        <div class="col">Sex</div>
+                        <div class="col">Sáb</div>
+                    </div>
+
+                    <!-- Calendário -->
+                    {% for semana in calendario %}
+                    <div class="row mb-2">
+                        {% for dia in semana %}
+                            {% if dia == 0 %}
+                                <div class="col text-center">
+                                    <div class="btn btn-outline-secondary disabled" style="width: 40px; height: 40px; margin: 2px;"></div>
+                                </div>
+                            {% else %}
+                                <div class="col text-center">
+                                    {% if dia in dias_com_missas %}
+                                        <a href="{% url 'missas_detail_dia' ano mes dia %}" 
+                                           class="btn btn-success" 
+                                           style="width: 40px; height: 40px; margin: 2px;"
+                                           title="Ver missas do dia {{ dia }}">
+                                            {{ dia }}
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'missas_create' ano mes dia %}" 
+                                           class="btn btn-outline-primary" 
+                                           style="width: 40px; height: 40px; margin: 2px;"
+                                           title="Adicionar missa no dia {{ dia }}">
+                                            {{ dia }}
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Legenda -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Legenda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="btn btn-outline-primary me-2" style="width: 30px; height: 30px;">1</div>
+                                <span>Dia disponível para agendar missa</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="btn btn-success me-2" style="width: 30px; height: 30px;">15</div>
+                                <span>Dia com missa(s) agendada(s)</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="btn btn-outline-secondary me-2" style="width: 30px; height: 30px;"></div>
+                                <span>Dia fora do mês</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

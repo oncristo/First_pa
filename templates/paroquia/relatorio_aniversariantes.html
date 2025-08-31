@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Relatório de Aniversariantes - OnCristo{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-birthday-cake me-2"></i>Relatório de Aniversariantes
+                        <a href="{% url 'admin_area' %}" class="btn btn-secondary float-end">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if not filtros_aplicados %}
+                    <!-- Formulário de Filtros -->
+                    <form method="post" id="filtroForm">
+                        {% csrf_token %}
+                        
+                        <!-- Tipo de Pessoa -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5><i class="fas fa-users me-2"></i>Selecionar Tipo</h5>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo_pessoa" id="dizimistas" value="DIZIMISTAS" checked>
+                                    <label class="form-check-label" for="dizimistas">
+                                        <i class="fas fa-hands-helping text-info"></i> Dizimistas
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo_pessoa" id="membros" value="MEMBROS">
+                                    <label class="form-check-label" for="membros">
+                                        <i class="fas fa-users text-success"></i> Membros
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filtros para Dizimistas -->
+                        <div id="filtrosDizimistas" class="filtro-secao">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Filtrar Dizimistas:</strong></label>
+                                    <select name="filtrar_status" class="form-control">
+                                        <option value="TODOS">Todos</option>
+                                        <option value="ATIVO">Ativos</option>
+                                        <option value="INATIVO">Inativos</option>
+                                        <option value="PENDENTES">Pendentes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filtros para Membros -->
+                        <div id="filtrosMembros" class="filtro-secao" style="display: none;">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Filtrar Membros:</strong></label>
+                                    <select name="filtrar_status" class="form-control">
+                                        <option value="TODOS">Todos</option>
+                                        <option value="ATIVO">Ativos</option>
+                                        <option value="INATIVO">Inativos</option>
+                                        <option value="PENDENTES">Pendentes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Grupo:</strong></label>
+                                    <select name="grupo_filtro" class="form-control">
+                                        <option value="">Todos os Grupos</option>
+                                        {% for grupo in grupos %}
+                                        <option value="{{ grupo.id }}">{{ grupo.nome_grupo }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filtro por Data de Aniversário -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5><i class="fas fa-calendar me-2"></i>Período de Aniversário</h5>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="filtrarAniversario" checked>
+                                    <label class="form-check-label" for="filtrarAniversario">
+                                        Filtrar por período de aniversário
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="datasAniversario">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Data Inicial:</strong></label>
+                                    <input type="date" name="data_inicial" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Data Final:</strong></label>
+                                    <input type="date" name="data_final" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search me-2"></i>Gerar Relatório
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-lg ms-2" onclick="limparFiltros()">
+                                    <i class="fas fa-eraser me-2"></i>Limpar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    {% else %}
+                    <!-- Resultado do Relatório -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h5><i class="fas fa-info-circle me-2"></i>Filtros Aplicados</h5>
+                                <p class="mb-0">
+                                    <strong>Tipo:</strong> {{ tipo_pessoa|title }} | 
+                                    <strong>Status:</strong> {{ filtrar_status|title }} | 
+                                    <strong>Período:</strong> {{ data_inicial|date:"d/m" }} a {{ data_final|date:"d/m" }}
+                                    {% if grupo_filtro %}
+                                    | <strong>Grupo:</strong> {{ grupo_filtro }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if aniversariantes %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-birthday-cake me-2"></i>
+                                        Aniversariantes Encontrados: {{ aniversariantes|length }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-hover">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Membro/Dizimista</th>
+                                                    <th>Data de Nascimento</th>
+                                                    <th>Idade</th>
+                                                    <th>Grupo</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for pessoa in aniversariantes %}
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ pessoa.nome }}</strong>
+                                                        <br>
+                                                        <small class="text-muted">{{ pessoa.tipo }}</small>
+                                                    </td>
+                                                    <td>
+                                                        {{ pessoa.data_nascimento|date:"d/m/Y" }}
+                                                        <br>
+                                                        <small class="text-muted">{{ pessoa.data_nascimento|date:"l" }}</small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-primary">{{ pessoa.idade }} anos</span>
+                                                    </td>
+                                                    <td>
+                                                        {% if pessoa.grupo != 'N/A' %}
+                                                        <span class="badge bg-info">{{ pessoa.grupo }}</span>
+                                                        {% else %}
+                                                        <span class="text-muted">N/A</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if pessoa.status == 'Ativo' %}
+                                                        <span class="badge bg-success">{{ pessoa.status }}</span>
+                                                        {% elif pessoa.status == 'Pendente' %}
+                                                        <span class="badge bg-warning">{{ pessoa.status }}</span>
+                                                        {% else %}
+                                                        <span class="badge bg-secondary">{{ pessoa.status }}</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="row mt-4">
+                        <div class="col-12 text-center">
+                            <button type="button" class="btn btn-success btn-lg" onclick="exportarPDF()">
+                                <i class="fas fa-file-pdf me-2"></i>Exportar PDF
+                            </button>
+                            <button type="button" class="btn btn-info btn-lg ms-2" onclick="exportarExcel()">
+                                <i class="fas fa-file-excel me-2"></i>Exportar Excel
+                            </button>
+                            <a href="{% url 'relatorio_aniversariantes' %}" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fas fa-arrow-left me-2"></i>Novo Relatório
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>Nenhum aniversariante encontrado</h5>
+                        <p class="mb-0">Não foram encontrados aniversariantes com os filtros aplicados.</p>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'relatorio_aniversariantes' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Novo Relatório
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Definir datas padrão (mês atual)
+    const hoje = new Date();
+    const dataInicial = document.querySelector('input[name="data_inicial"]');
+    const dataFinal = document.querySelector('input[name="data_final"]');
+    
+    if (dataInicial && dataFinal) {
+        const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+        
+        dataInicial.value = primeiroDia.toISOString().split('T')[0];
+        dataFinal.value = ultimoDia.toISOString().split('T')[0];
+    }
+    
+    // Controle de exibição dos filtros
+    const radioDizimistas = document.getElementById('dizimistas');
+    const radioMembros = document.getElementById('membros');
+    const filtrosDizimistas = document.getElementById('filtrosDizimistas');
+    const filtrosMembros = document.getElementById('filtrosMembros');
+    
+    function toggleFiltros() {
+        if (radioDizimistas.checked) {
+            filtrosDizimistas.style.display = 'block';
+            filtrosMembros.style.display = 'none';
+        } else {
+            filtrosDizimistas.style.display = 'none';
+            filtrosMembros.style.display = 'block';
+        }
+    }
+    
+    radioDizimistas.addEventListener('change', toggleFiltros);
+    radioMembros.addEventListener('change', toggleFiltros);
+    
+    // Controle do filtro de aniversário
+    const checkboxAniversario = document.getElementById('filtrarAniversario');
+    const datasAniversario = document.getElementById('datasAniversario');
+    
+    checkboxAniversario.addEventListener('change', function() {
+        datasAniversario.style.display = this.checked ? 'block' : 'none';
+    });
+});
+
+function limparFiltros() {
+    document.getElementById('filtroForm').reset();
+    document.getElementById('filtrosDizimistas').style.display = 'block';
+    document.getElementById('filtrosMembros').style.display = 'none';
+    document.getElementById('datasAniversario').style.display = 'block';
+}
+
+function exportarPDF() {
+    alert('Funcionalidade de exportação PDF será implementada em breve!');
+}
+
+function exportarExcel() {
+    alert('Funcionalidade de exportação Excel será implementada em breve!');
+}
+</script>
+{% endblock %} 

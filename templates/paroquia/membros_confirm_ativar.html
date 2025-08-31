@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ativar Membro - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-check-circle"></i> Confirmar Ativação</h5>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+                    <h4>Ativar Membro</h4>
+                    <p class="lead">Tem certeza que deseja ativar o membro <strong>{{ membro.nome_completo }}</strong>?</p>
+                    
+                    <div class="alert alert-info">
+                        <h6>Informações do Membro:</h6>
+                        <p><strong>Nome:</strong> {{ membro.nome_completo }}</p>
+                        <p><strong>Telefone:</strong> {{ membro.telefone }}</p>
+                        <p><strong>Status Atual:</strong> 
+                            <span class="badge bg-warning">Pendente</span>
+                        </p>
+                        {% if membro.funcao_pretendida %}
+                            <p><strong>Função Pretendida:</strong> {{ membro.funcao_pretendida }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-muted">
+                        Ao ativar este membro, ele será marcado como <strong>ATIVO</strong> e poderá ser atribuído a grupos e funções.
+                    </p>
+                </div>
+                <div class="card-footer text-center">
+                    <form method="post">
+                        {% csrf_token %}
+                        <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-cogs"></i> Administrador
+                        </a>
+                        <a href="{% url 'membros_detail' membro.pk %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Confirmar Ativação
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

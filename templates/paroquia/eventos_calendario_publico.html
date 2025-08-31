@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendário de Eventos{% endblock %}
+
+{% block extra_head %}
+<!-- FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<style>
+    .fc-event {
+        cursor: pointer;
+    }
+    .evento-missa { background-color: #007bff; border-color: #007bff; }
+    .evento-celebracao { background-color: #28a745; border-color: #28a745; }
+    .evento-reuniao { background-color: #ffc107; border-color: #ffc107; color: #000; }
+    .evento-formacao { background-color: #17a2b8; border-color: #17a2b8; }
+    .evento-festa { background-color: #e83e8c; border-color: #e83e8c; }
+    .evento-retiro { background-color: #6f42c1; border-color: #6f42c1; }
+    .evento-confissao { background-color: #fd7e14; border-color: #fd7e14; }
+    .evento-adoracao { background-color: #dc3545; border-color: #dc3545; }
+    .evento-novena { background-color: #20c997; border-color: #20c997; }
+    .evento-outro { background-color: #6c757d; border-color: #6c757d; }
+    
+    .evento-prioridade-baixa { opacity: 0.7; }
+    .evento-prioridade-media { opacity: 0.85; }
+    .evento-prioridade-alta { opacity: 1; }
+    .evento-prioridade-urgente { 
+        opacity: 1; 
+        font-weight: bold;
+        border-width: 2px !important;
+    }
+    
+    .fc-toolbar-title {
+        font-size: 1.5em !important;
+        font-weight: bold;
+    }
+    
+    .fc-button {
+        background-color: #007bff !important;
+        border-color: #007bff !important;
+    }
+    
+    .fc-button:hover {
+        background-color: #0056b3 !important;
+        border-color: #0056b3 !important;
+    }
+    
+    .fc-button-active {
+        background-color: #0056b3 !important;
+        border-color: #0056b3 !important;
+    }
+    
+    .evento-info {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        max-width: 400px;
+        display: none;
+    }
+    
+    .evento-info-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9998;
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Cabeçalho -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>
+                        <i class="fas fa-calendar-alt text-primary"></i> Calendário de Eventos
+                    </h2>
+                    <p class="text-muted mb-0">Visualize todos os eventos da paróquia em formato de calendário</p>
+                </div>
+                <div>
+                    <a href="{% url 'eventos_publico' %}" class="btn btn-info me-2">
+                        <i class="fas fa-list"></i> Lista de Eventos
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="fas fa-home"></i> Início
+                    </a>
+                </div>
+            </div>
+
+            <!-- Calendário -->
+            <div class="card">
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+
+            <!-- Legenda -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Legenda
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Tipos de Evento:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge evento-missa">Missa</span>
+                                <span class="badge evento-celebracao">Celebração</span>
+                                <span class="badge evento-reuniao">Reunião</span>
+                                <span class="badge evento-formacao">Formação</span>
+                                <span class="badge evento-festa">Festa</span>
+                                <span class="badge evento-retiro">Retiro</span>
+                                <span class="badge evento-confissao">Confissão</span>
+                                <span class="badge evento-adoracao">Adoração</span>
+                                <span class="badge evento-novena">Nove</span>
+                                <span class="badge evento-outro">Outro</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Prioridades:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-success">Baixa</span>
+                                <span class="badge bg-info">Média</span>
+                                <span class="badge bg-warning">Alta</span>
+                                <span class="badge bg-danger">Urgente</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Informações do Evento -->
+<div class="evento-info-backdrop" id="eventoInfoBackdrop"></div>
+<div class="evento-info" id="eventoInfo">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <h5 id="eventoTitulo"></h5>
+        <button type="button" class="btn-close" onclick="fecharEventoInfo()"></button>
+    </div>
+    <div id="eventoConteudo"></div>
+    <div class="text-center mt-3">
+        <button type="button" class="btn btn-secondary" onclick="fecharEventoInfo()">
+            <i class="fas fa-times"></i> Fechar
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/pt-br.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        locale: 'pt-br',
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,listWeek'
+        },
+        buttonText: {
+            today: 'Hoje',
+            month: 'Mês',
+            week: 'Semana',
+            list: 'Lista'
+        },
+        height: 'auto',
+        events: {{ eventos_json|safe }},
+        eventClick: function(info) {
+            mostrarEventoInfo(info.event);
+        },
+        eventDidMount: function(info) {
+            // Adicionar tooltip com informações básicas
+            info.el.title = info.event.title + ' - ' + info.event.extendedProps.tipo;
+        },
+        dayMaxEvents: true,
+        moreLinkClick: 'popover',
+        eventTimeFormat: {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        }
+    });
+    
+    calendar.render();
+});
+
+function mostrarEventoInfo(evento) {
+    const titulo = document.getElementById('eventoTitulo');
+    const conteudo = document.getElementById('eventoConteudo');
+    const modal = document.getElementById('eventoInfo');
+    const backdrop = document.getElementById('eventoInfoBackdrop');
+    
+    titulo.innerHTML = '<i class="' + getTipoIcon(evento.extendedProps.tipo) + '"></i> ' + evento.title;
+    
+    let html = '<div class="row">';
+    
+    // Data e Hora
+    html += '<div class="col-12 mb-2">';
+    html += '<strong><i class="fas fa-calendar text-primary"></i> Data:</strong> ';
+    html += formatarData(evento.start) + '<br>';
+    if (evento.end && evento.start.toDateString() !== evento.end.toDateString()) {
+        html += '<strong><i class="fas fa-calendar-check text-success"></i> Até:</strong> ';
+        html += formatarData(evento.end);
+    }
+    html += '</div>';
+    
+    // Local
+    if (evento.extendedProps.local) {
+        html += '<div class="col-12 mb-2">';
+        html += '<strong><i class="fas fa-map-marker-alt text-danger"></i> Local:</strong> ';
+        html += evento.extendedProps.local;
+        html += '</div>';
+    }
+    
+    // Descrição
+    if (evento.extendedProps.descricao) {
+        html += '<div class="col-12 mb-2">';
+        html += '<strong><i class="fas fa-align-left text-info"></i> Descrição:</strong><br>';
+        html += evento.extendedProps.descricao;
+        html += '</div>';
+    }
+    
+    html += '</div>';
+    
+    conteudo.innerHTML = html;
+    
+    modal.style.display = 'block';
+    backdrop.style.display = 'block';
+}
+
+function fecharEventoInfo() {
+    document.getElementById('eventoInfo').style.display = 'none';
+    document.getElementById('eventoInfoBackdrop').style.display = 'none';
+}
+
+function getTipoIcon(tipo) {
+    const icons = {
+        'MISSA': 'fas fa-church',
+        'CELEBRACAO': 'fas fa-cross',
+        'REUNIAO': 'fas fa-users',
+        'FORMACAO': 'fas fa-graduation-cap',
+        'FESTA': 'fas fa-birthday-cake',
+        'RETIRO': 'fas fa-mountain',
+        'CONFISSAO': 'fas fa-pray',
+        'ADORACAO': 'fas fa-heart',
+        'NOVENA': 'fas fa-rosary',
+        'OUTRO': 'fas fa-calendar-alt'
+    };
+    return icons[tipo] || 'fas fa-calendar-alt';
+}
+
+function formatarData(data) {
+    const opcoes = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    };
+    return data.toLocaleDateString('pt-BR', opcoes);
+}
+
+// Fechar modal ao clicar no backdrop
+document.getElementById('eventoInfoBackdrop').addEventListener('click', fecharEventoInfo);
+</script>
+{% endblock %} 

@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ membro.nome_completo }} - Detalhes do Membro{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user"></i> Detalhes do Membro</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'membros_list' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                    <a href="{% url 'membros_update' membro.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Editar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Foto do membro -->
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-camera"></i> Foto</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <img src="{{ membro.get_foto_url }}" alt="Foto de {{ membro.nome_completo }}" 
+                                 class="img-fluid rounded" style="max-width: 200px; max-height: 200px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Informações principais -->
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-info-circle"></i> Informações Pessoais</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Nome Completo:</strong> {{ membro.nome_completo }}</p>
+                                    <p><strong>Telefone:</strong> {{ membro.telefone }}</p>
+                                    <p><strong>Data de Nascimento:</strong> 
+                                        {% if membro.data_nascimento %}
+                                            {{ membro.data_nascimento|date:"d/m/Y" }}
+                                        {% else %}
+                                            <span class="text-muted">Não informado</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Sexo:</strong> 
+                                        {% if membro.sexo %}
+                                            {% if membro.sexo == 'M' %}Masculino{% else %}Feminino{% endif %}
+                                        {% else %}
+                                            <span class="text-muted">Não informado</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Estado Civil:</strong> 
+                                        {% if membro.estado_civil %}
+                                            {{ membro.get_estado_civil_display }}
+                                        {% else %}
+                                            <span class="text-muted">Não informado</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Função Pretendida:</strong> 
+                                        {% if membro.funcao_pretendida %}
+                                            {{ membro.funcao_pretendida }}
+                                        {% else %}
+                                            <span class="text-muted">Não informado</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Status:</strong> 
+                                        {% if membro.status == 'PENDENTE' %}
+                                            <span class="badge bg-warning">Pendente</span>
+                                        {% elif membro.status == 'ATIVO' %}
+                                            <span class="badge bg-success">Ativo</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inativo</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Membro Ativo:</strong> 
+                                        {% if membro.membro_ativo %}
+                                            <span class="badge bg-success">Sim</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Não</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-map-marker-alt"></i> Endereço</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if membro.endereco or membro.cidade %}
+                                <p><strong>CEP:</strong> {{ membro.cep|default:"Não informado" }}</p>
+                                <p><strong>Endereço:</strong> 
+                                    {% if membro.endereco %}
+                                        {{ membro.endereco }}{% if membro.numero %}, {{ membro.numero }}{% endif %}
+                                        {% if membro.complemento %} - {{ membro.complemento }}{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Não informado</span>
+                                    {% endif %}
+                                </p>
+                                <p><strong>Bairro:</strong> {{ membro.bairro|default:"Não informado" }}</p>
+                                <p><strong>Cidade/Estado:</strong> 
+                                    {% if membro.cidade %}
+                                        {{ membro.cidade }}{% if membro.estado %}/{{ membro.estado }}{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Não informado</span>
+                                    {% endif %}
+                                </p>
+                            {% else %}
+                                <p class="text-muted">Endereço não informado</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar com ações e informações do grupo -->
+                <div class="col-md-4">
+                    <!-- Status e ações -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-cogs"></i> Ações</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if membro.status == 'PENDENTE' %}
+                                <a href="{% url 'membros_ativar' membro.pk %}" class="btn btn-success btn-lg w-100 mb-2">
+                                    <i class="fas fa-check"></i> Ativar Membro
+                                </a>
+                            {% elif membro.status == 'ATIVO' %}
+                                <a href="{% url 'membros_desativar' membro.pk %}" class="btn btn-danger btn-lg w-100 mb-2">
+                                    <i class="fas fa-times"></i> Desativar Membro
+                                </a>
+                            {% endif %}
+                            
+                            <a href="{% url 'membros_update' membro.pk %}" class="btn btn-warning w-100">
+                                <i class="fas fa-edit"></i> Editar Dados
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Informações do grupo -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-users"></i> Grupo e Função</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if membro.grupo %}
+                                <p><strong>Grupo:</strong> {{ membro.grupo.nome_grupo }}</p>
+                                {% if membro.funcao %}
+                                    <p><strong>Função:</strong> {{ membro.funcao.nome_funcao }}</p>
+                                {% else %}
+                                    <p><strong>Função:</strong> <span class="text-muted">Não atribuída</span></p>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-muted">Membro não atribuído a nenhum grupo</p>
+                                <a href="{% url 'membros_update' membro.pk %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Atribuir Grupo
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Informações de controle -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock"></i> Controle</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Data de Cadastro:</strong><br>{{ membro.data_cadastro|date:"d/m/Y H:i" }}</p>
+                            <p><strong>Última Atualização:</strong><br>{{ membro.data_atualizacao|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

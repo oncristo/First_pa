@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Debug WhatsApp - OnCristo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-bug"></i> Debug WhatsApp
+                <a href="{% url 'whatsapp_enviar_mensagem' %}" class="btn btn-primary float-end">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </h2>
+        </div>
+    </div>
+
+    <!-- Configurações da API -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-cog"></i> Configurações da API</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>API Key:</strong></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="apiKey" value="{{ api_key }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('apiKey')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Channel ID:</strong></label>
+                        <input type="text" class="form-control" value="{{ channel_id }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Base URL:</strong></label>
+                        <input type="text" class="form-control" value="{{ api_base_url }}" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-crown"></i> Status da Conta</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Tipo de Conta:</strong></label>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-warning me-2">{{ conta_status.tipo }}</span>
+                            <span class="badge bg-success">{{ conta_status.status }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Validade:</strong></label>
+                        <div class="d-flex align-items-center">
+                            <span class="text-success">{{ conta_status.dias_restantes }} dias restantes</span>
+                            <span class="text-muted ms-2">(até {{ conta_status.validade }})</span>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Problema Identificado:</strong> {{ conta_status.problema }}
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Solução:</strong> Contate o suporte da Whapi.cloud para resolver o bloqueio do número.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teste de Conexão -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-wifi"></i> Teste de Conexão</h5>
+                </div>
+                <div class="card-body">
+                    <p>Teste se a API está funcionando (o erro 401 é esperado devido ao número bloqueado):</p>
+                    <button id="testBtn" class="btn btn-primary" onclick="testarConexao()">
+                        <i class="fas fa-play"></i> Testar Conexão
+                    </button>
+                    <div id="testResult" class="mt-3"></div>
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Nota:</strong> O erro 401 é normal neste momento. A API está funcionando, mas o número WhatsApp está bloqueado.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensagens Recentes -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Últimas 10 Mensagens Enviadas</h5>
+                </div>
+                <div class="card-body">
+                    {% if mensagens %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Tipo</th>
+                                        <th>Total Enviadas</th>
+                                        <th>Sucessos</th>
+                                        <th>Erros</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for msg in mensagens %}
+                                    <tr>
+                                        <td>{{ msg.data_criacao|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ msg.get_destinatario_tipo_display }}</td>
+                                        <td>{{ msg.total_enviadas }}</td>
+                                        <td>
+                                            <span class="badge bg-success">{{ msg.sucessos }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger">{{ msg.erros }}</span>
+                                        </td>
+                                        <td>
+                                            {% if msg.erros > 0 %}
+                                                <span class="badge bg-warning">Com Erros</span>
+                                            {% else %}
+                                                <span class="badge bg-success">OK</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhuma mensagem encontrada.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs de Erro -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Logs de Erro Recentes</h5>
+                </div>
+                <div class="card-body">
+                    {% if logs_erro %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Erro</th>
+                                        <th>Detalhes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in logs_erro %}
+                                    <tr>
+                                        <td>{{ log.timestamp }}</td>
+                                        <td>
+                                            <span class="badge bg-danger">{{ log.error_type }}</span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info" onclick="verDetalhes('{{ log.details|escapejs }}')">
+                                                Ver Detalhes
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhum erro registrado recentemente.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Detalhes do Erro -->
+<div class="modal fade" id="errorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalhes do Erro</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="errorDetails" class="bg-light p-3 rounded"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.nextElementSibling;
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function testarConexao() {
+    const btn = document.getElementById('testBtn');
+    const result = document.getElementById('testResult');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testando...';
+    
+    fetch('{% url "whatsapp_testar_conexao" %}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                result.innerHTML = '<div class="alert alert-success"><i class="fas fa-check"></i> Conexão OK!</div>';
+            } else {
+                result.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> Erro: ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            result.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> Erro: ${error}</div>`;
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play"></i> Testar Conexão';
+        });
+}
+
+function verDetalhes(details) {
+    document.getElementById('errorDetails').textContent = details;
+    new bootstrap.Modal(document.getElementById('errorModal')).show();
+}
+</script>
+{% endblock %} 

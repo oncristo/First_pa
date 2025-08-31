@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Liturgia Diária{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos personalizados para a página de Liturgia Diária */
+    .liturgia-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .liturgia-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border-radius: 15px 15px 0 0;
+        padding: 1.5rem;
+        margin-bottom: 0;
+    }
+    
+    .liturgia-header h5 {
+        color: white;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        margin: 0;
+    }
+    
+    .leitura-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+    
+    .leitura-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .leitura-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 2px solid;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .leitura-header.evangelho {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border-color: #0056b3;
+    }
+    
+    .leitura-header.primeira-leitura {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        color: white;
+        border-color: #1e7e34;
+    }
+    
+    .leitura-header.segunda-leitura {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+        border-color: #138496;
+    }
+    
+    .leitura-header.salmo {
+        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        color: #212529;
+        border-color: #e0a800;
+    }
+    
+    .leitura-header.outras {
+        background: linear-gradient(135deg, #6c757d 0%, #545b62 100%);
+        color: white;
+        border-color: #545b62;
+    }
+    
+    .leitura-content {
+        padding: 1.5rem;
+        background: white;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #2c3e50;
+    }
+    
+    .leitura-content p {
+        margin-bottom: 0;
+        text-align: justify;
+        font-family: 'Georgia', serif;
+    }
+    
+    .formulario-busca {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .formulario-busca label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    
+    .formulario-busca .form-control {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .formulario-busca .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+    
+    .btn-buscar {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-buscar:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+    }
+    
+    .btn-voltar {
+        background: linear-gradient(135deg, #6c757d 0%, #545b62 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-voltar:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+    }
+    
+    .sem-resultados {
+        background: white;
+        border-radius: 15px;
+        padding: 3rem;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    
+    .sem-resultados i {
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Botão Voltar -->
+            <div class="mb-4">
+                <a href="{% url 'home' %}" class="btn btn-voltar">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Voltar
+                </a>
+            </div>
+            
+            <h1>Liturgia Diária</h1>
+            
+            <!-- Formulário de Busca -->
+            <div class="formulario-busca">
+                <form method="GET" action="{% url 'liturgia_diaria' %}">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="data">Data:</label>
+                            <input type="date" name="data" value="{{ data }}" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="tipo">Tipo:</label>
+                            <select name="tipo" class="form-control">
+                                {% for tipo in tipos_disponiveis %}
+                                    <option value="{{ tipo.valor }}" {% if tipo.valor == tipo_selecionado %}selected{% endif %}>
+                                        {{ tipo.nome }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="ordenacao">Ordenação:</label>
+                            <select name="ordenacao" class="form-control">
+                                {% for ordem in ordenacoes_disponiveis %}
+                                    <option value="{{ ordem.valor }}" {% if ordem.valor == ordenacao %}selected{% endif %}>
+                                        {{ ordem.nome }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-buscar">
+                            <i class="fas fa-search me-2"></i>
+                            Buscar Liturgia
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Resultados -->
+            {% if data %}
+                <div class="mt-4">
+                    
+                    {% if erro %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {{ erro }}
+                        </div>
+                    {% elif liturgia %}
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-book-open me-2"></i>
+                                    Liturgia do dia {{ liturgia.data }}
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Mostrar todas as leituras disponíveis -->
+                                {% for tipo, texto in liturgia.leituras.items %}
+                                    <div class="mb-4">
+                                        <div class="leitura-card">
+                                            <div class="leitura-header {% if tipo == 'Evangelho' %}evangelho{% elif tipo == 'Primeira Leitura' %}primeira-leitura{% elif tipo == 'Segunda Leitura' %}segunda-leitura{% elif tipo == 'Salmo' %}salmo{% else %}outras{% endif %}">
+                                            <i class="fas fa-{% if tipo == 'Salmo' %}music{% else %}cross{% endif %} me-2"></i>
+                                            {{ tipo }}
+                                        </div>
+                                        <div class="leitura-content">
+                                            <p>{{ texto }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="sem-resultados">
+                            <i class="fas fa-search" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted">Nenhuma liturgia encontrada</h5>
+                            <p class="text-muted">Tente uma data diferente ou verifique os filtros.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

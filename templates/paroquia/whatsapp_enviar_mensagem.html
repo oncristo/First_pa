@@ -1,0 +1,618 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enviar Mensagem WhatsApp{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fab fa-whatsapp"></i> Enviar Mensagens
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="whatsapp-form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Seleção Principal -->
+                        <div class="mb-4">
+                            <label class="form-label"><strong>{{ form.tipo_destinatario.label }}</strong></label>
+                            <div class="row">
+                                {% for choice in form.tipo_destinatario %}
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                            {{ choice.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.tipo_destinatario.errors %}
+                                <div class="text-danger">{{ form.tipo_destinatario.errors }}</div>
+                            {% endif %}
+                        </div>
+
+
+
+                        <!-- Campos para Dizimistas -->
+                        <div id="campos-dizimistas" style="display: none;" class="mb-4">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-users"></i> Configuração para Dizimistas
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Dizimista Específico -->
+                                    <div class="mb-3">
+                                        <label for="{{ form.dizimista_especifico.id_for_label }}" class="form-label">
+                                            <strong>{{ form.dizimista_especifico.label }}</strong>
+                                        </label>
+                                        {{ form.dizimista_especifico }}
+                                        {% if form.dizimista_especifico.errors %}
+                                            <div class="text-danger">{{ form.dizimista_especifico.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">Selecione um dizimista específico ou deixe em branco para usar filtros</div>
+                                    </div>
+                                    
+                                    <!-- Filtros para Dizimistas -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.filtrar_dizimista.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.filtrar_dizimista.label }}</strong>
+                                                </label>
+                                                {{ form.filtrar_dizimista }}
+                                                {% if form.filtrar_dizimista.errors %}
+                                                    <div class="text-danger">{{ form.filtrar_dizimista.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.data_nascimento_dizimista_inicio.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.data_nascimento_dizimista_inicio.label }}</strong>
+                                                </label>
+                                                {{ form.data_nascimento_dizimista_inicio }}
+                                                {% if form.data_nascimento_dizimista_inicio.errors %}
+                                                    <div class="text-danger">{{ form.data_nascimento_dizimista_inicio.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.data_nascimento_dizimista_fim.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.data_nascimento_dizimista_fim.label }}</strong>
+                                                </label>
+                                                {{ form.data_nascimento_dizimista_fim }}
+                                                {% if form.data_nascimento_dizimista_fim.errors %}
+                                                    <div class="text-danger">{{ form.data_nascimento_dizimista_fim.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campos para Membros -->
+                        <div id="campos-membros" style="display: none;" class="mb-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-users"></i> Configuração para Membros
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Membro Específico -->
+                                    <div class="mb-3">
+                                        <label for="{{ form.membro_especifico.id_for_label }}" class="form-label">
+                                            <strong>{{ form.membro_especifico.label }}</strong>
+                                        </label>
+                                        {{ form.membro_especifico }}
+                                        {% if form.membro_especifico.errors %}
+                                            <div class="text-danger">{{ form.membro_especifico.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">Selecione um membro específico ou deixe em branco para usar filtros</div>
+                                    </div>
+                                    
+                                    <!-- Filtros para Membros -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.filtrar_membro.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.filtrar_membro.label }}</strong>
+                                                </label>
+                                                {{ form.filtrar_membro }}
+                                                {% if form.filtrar_membro.errors %}
+                                                    <div class="text-danger">{{ form.filtrar_membro.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.grupo_membro.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.grupo_membro.label }}</strong>
+                                                </label>
+                                                {{ form.grupo_membro }}
+                                                {% if form.grupo_membro.errors %}
+                                                    <div class="text-danger">{{ form.grupo_membro.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.data_nascimento_membro_inicio.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.data_nascimento_membro_inicio.label }}</strong>
+                                                </label>
+                                                {{ form.data_nascimento_membro_inicio }}
+                                                {% if form.data_nascimento_membro_inicio.errors %}
+                                                    <div class="text-danger">{{ form.data_nascimento_membro_inicio.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.data_nascimento_membro_fim.id_for_label }}" class="form-label">
+                                                    <strong>{{ form.data_nascimento_membro_fim.label }}</strong>
+                                                </label>
+                                                {{ form.data_nascimento_membro_fim }}
+                                                {% if form.data_nascimento_membro_fim.errors %}
+                                                    <div class="text-danger">{{ form.data_nascimento_membro_fim.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                        <!-- Tipo de Mídia -->
+                        <div class="mb-3">
+                            <label for="{{ form.tipo_midia.id_for_label }}" class="form-label">
+                                <strong>{{ form.tipo_midia.label }}</strong>
+                            </label>
+                            {{ form.tipo_midia }}
+                            {% if form.tipo_midia.errors %}
+                                <div class="text-danger">{{ form.tipo_midia.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campos condicionais para Imagem -->
+                        <div id="campos-imagem" style="display: none;" class="mb-4">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-image"></i> Configurações de Imagem
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="{{ form.url_imagem.id_for_label }}" class="form-label">
+                                            <strong>{{ form.url_imagem.label }}</strong>
+                                        </label>
+                                        {{ form.url_imagem }}
+                                        {% if form.url_imagem.help_text %}
+                                            <div class="form-text">{{ form.url_imagem.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.url_imagem.errors %}
+                                            <div class="text-danger">{{ form.url_imagem.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.arquivo_imagem.id_for_label }}" class="form-label">
+                                            <strong>{{ form.arquivo_imagem.label }}</strong>
+                                        </label>
+                                        {{ form.arquivo_imagem }}
+                                        {% if form.arquivo_imagem.help_text %}
+                                            <div class="form-text">{{ form.arquivo_imagem.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.arquivo_imagem.errors %}
+                                            <div class="text-danger">{{ form.arquivo_imagem.errors }}</div>
+                                        {% endif %}
+                                        <div class="alert alert-warning mt-2" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <strong>Atenção:</strong> URLs locais podem não funcionar com a API do WhatsApp. 
+                                            Para produção, use URLs públicas (ImgBB, Imgur, etc.).
+                                        </div>
+                                        <div id="preview-imagem" class="mt-2" style="display: none;">
+                                            <img id="preview-img" src="" alt="Preview" class="img-fluid rounded" style="max-width: 200px; max-height: 200px;">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="{{ form.legenda_imagem.id_for_label }}" class="form-label">
+                                            <strong>{{ form.legenda_imagem.label }}</strong>
+                                        </label>
+                                        {{ form.legenda_imagem }}
+                                        {% if form.legenda_imagem.errors %}
+                                            <div class="text-danger">{{ form.legenda_imagem.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campos condicionais para Áudio -->
+                        <div id="campos-audio" style="display: none;" class="mb-4">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-music"></i> Configurações de Áudio
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="{{ form.url_audio.id_for_label }}" class="form-label">
+                                            <strong>{{ form.url_audio.label }}</strong>
+                                        </label>
+                                        {{ form.url_audio }}
+                                        {% if form.url_audio.help_text %}
+                                            <div class="form-text">{{ form.url_audio.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.url_audio.errors %}
+                                            <div class="text-danger">{{ form.url_audio.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.arquivo_audio.id_for_label }}" class="form-label">
+                                            <strong>{{ form.arquivo_audio.label }}</strong>
+                                        </label>
+                                        {{ form.arquivo_audio }}
+                                        {% if form.arquivo_audio.help_text %}
+                                            <div class="form-text">{{ form.arquivo_audio.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.arquivo_audio.errors %}
+                                            <div class="text-danger">{{ form.arquivo_audio.errors }}</div>
+                                        {% endif %}
+                                        <div class="alert alert-warning mt-2" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <strong>Atenção:</strong> URLs locais podem não funcionar com a API do WhatsApp. 
+                                            Para produção, use URLs públicas (Google Drive, Dropbox, etc.).
+                                        </div>
+                                        <div id="preview-audio" class="mt-2" style="display: none;">
+                                            <audio id="preview-audio-player" controls style="max-width: 100%;">
+                                                <source src="" type="audio/mpeg">
+                                                Seu navegador não suporta o elemento de áudio.
+                                            </audio>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campos condicionais para Vídeo -->
+                        <div id="campos-video" style="display: none;" class="mb-4">
+                            <div class="card border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-video"></i> Configurações de Vídeo
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="{{ form.url_video.id_for_label }}" class="form-label">
+                                            <strong>{{ form.url_video.label }}</strong>
+                                        </label>
+                                        {{ form.url_video }}
+                                        {% if form.url_video.help_text %}
+                                            <div class="form-text">{{ form.url_video.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.url_video.errors %}
+                                            <div class="text-danger">{{ form.url_video.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.arquivo_video.id_for_label }}" class="form-label">
+                                            <strong>{{ form.arquivo_video.label }}</strong>
+                                        </label>
+                                        {{ form.arquivo_video }}
+                                        {% if form.arquivo_video.help_text %}
+                                            <div class="form-text">{{ form.arquivo_video.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.arquivo_video.errors %}
+                                            <div class="text-danger">{{ form.arquivo_video.errors }}</div>
+                                        {% endif %}
+                                        <div class="alert alert-warning mt-2" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <strong>Atenção:</strong> URLs locais podem não funcionar com a API do WhatsApp. 
+                                            Para produção, use URLs públicas (Google Drive, Dropbox, etc.).
+                                        </div>
+                                        <div id="preview-video" class="mt-2" style="display: none;">
+                                            <video id="preview-video-player" controls style="max-width: 100%; max-height: 200px;">
+                                                <source src="" type="video/mp4">
+                                                Seu navegador não suporta o elemento de vídeo.
+                                            </video>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="{{ form.legenda_video.id_for_label }}" class="form-label">
+                                            <strong>{{ form.legenda_video.label }}</strong>
+                                        </label>
+                                        {{ form.legenda_video }}
+                                        {% if form.legenda_video.errors %}
+                                            <div class="text-danger">{{ form.legenda_video.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensagem -->
+                        <div class="mb-3">
+                            <label for="{{ form.texto.id_for_label }}" class="form-label">
+                                <strong>{{ form.texto.label }}</strong>
+                                <span id="texto-required-indicator" class="text-danger">*</span>
+                            </label>
+                            {{ form.texto }}
+                            <div class="form-text">
+                                <span id="texto-required-text">Campo obrigatório para mensagens de texto</span>
+                                <span id="texto-optional-text" style="display: none;">Campo opcional para mídias</span>
+                                <br>
+                                <span id="contador-caracteres">0</span> caracteres
+                            </div>
+                            {% if form.texto.errors %}
+                                <div class="text-danger">{{ form.texto.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                                                <!-- Botões -->
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <a href="{% url 'admin_area' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Voltar
+                                </a>
+                                <a href="{% url 'whatsapp_list' %}" class="btn btn-info">
+                                    <i class="fas fa-list"></i> Ver Mensagens
+                                </a>
+                                <a href="{% url 'whatsapp_debug' %}" class="btn btn-warning">
+                                    <i class="fas fa-bug"></i> Debug/Erros
+                                </a>
+                            </div>
+                            <button type="submit" class="btn btn-success" onclick="return confirmarEnvio()">
+                                <i class="fab fa-whatsapp"></i> Enviar Mensagem
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleCamposDestinatario() {
+    const tipoDestinatario = document.querySelector('input[name="tipo_destinatario"]:checked');
+    
+    // Ocultar todos os campos condicionais
+    document.getElementById('campos-dizimistas').style.display = 'none';
+    document.getElementById('campos-membros').style.display = 'none';
+    
+    // Mostrar campos baseado na seleção
+    if (tipoDestinatario) {
+        if (tipoDestinatario.value === 'DIZIMISTAS') {
+            document.getElementById('campos-dizimistas').style.display = 'block';
+        } else if (tipoDestinatario.value === 'MEMBROS') {
+            document.getElementById('campos-membros').style.display = 'block';
+        }
+    }
+}
+
+function toggleCamposMidia() {
+    const tipoMidia = document.getElementById('id_tipo_midia').value;
+    
+    // Ocultar todos os campos condicionais de mídia
+    document.getElementById('campos-imagem').style.display = 'none';
+    document.getElementById('campos-audio').style.display = 'none';
+    document.getElementById('campos-video').style.display = 'none';
+    
+    // Mostrar campos baseado na seleção
+    if (tipoMidia === 'IMAGEM') {
+        document.getElementById('campos-imagem').style.display = 'block';
+    } else if (tipoMidia === 'AUDIO') {
+        document.getElementById('campos-audio').style.display = 'block';
+    } else if (tipoMidia === 'VIDEO') {
+        document.getElementById('campos-video').style.display = 'block';
+    }
+    
+    // Atualizar indicador de obrigatoriedade do campo texto
+    const requiredIndicator = document.getElementById('texto-required-indicator');
+    const requiredText = document.getElementById('texto-required-text');
+    const optionalText = document.getElementById('texto-optional-text');
+    
+    if (tipoMidia === 'TEXTO') {
+        // Para texto, campo é obrigatório
+        requiredIndicator.style.display = 'inline';
+        requiredText.style.display = 'inline';
+        optionalText.style.display = 'none';
+    } else {
+        // Para mídias, campo é opcional
+        requiredIndicator.style.display = 'none';
+        requiredText.style.display = 'none';
+        optionalText.style.display = 'inline';
+    }
+}
+
+function toggleFiltrosDizimista() {
+    const dizimistaEspecifico = document.getElementById('id_dizimista_especifico').value;
+    const filtrosDizimista = document.querySelectorAll('#campos-dizimistas .row');
+    
+    if (dizimistaEspecifico) {
+        // Se um dizimista específico foi selecionado, ocultar filtros
+        filtrosDizimista.forEach(filtro => {
+            filtro.style.display = 'none';
+        });
+    } else {
+        // Se nenhum dizimista específico foi selecionado, mostrar filtros
+        filtrosDizimista.forEach(filtro => {
+            filtro.style.display = 'block';
+        });
+    }
+}
+
+function toggleFiltrosMembro() {
+    const membroEspecifico = document.getElementById('id_membro_especifico').value;
+    const filtrosMembro = document.querySelectorAll('#campos-membros .row');
+    
+    if (membroEspecifico) {
+        // Se um membro específico foi selecionado, ocultar filtros
+        filtrosMembro.forEach(filtro => {
+            filtro.style.display = 'none';
+        });
+    } else {
+        // Se nenhum membro específico foi selecionado, mostrar filtros
+        filtrosMembro.forEach(filtro => {
+            filtro.style.display = 'block';
+        });
+    }
+}
+
+
+
+function atualizarContador() {
+    const texto = document.getElementById('id_texto').value;
+    const contador = document.getElementById('contador-caracteres');
+    contador.textContent = texto.length;
+}
+
+function previewImagem(input) {
+    const preview = document.getElementById('preview-imagem');
+    const previewImg = document.getElementById('preview-img');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function previewAudio(input) {
+    const preview = document.getElementById('preview-audio');
+    const previewPlayer = document.getElementById('preview-audio-player');
+    
+    if (input.files && input.files[0]) {
+        const url = URL.createObjectURL(input.files[0]);
+        previewPlayer.src = url;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function previewVideo(input) {
+    const preview = document.getElementById('preview-video');
+    const previewPlayer = document.getElementById('preview-video-player');
+    
+    if (input.files && input.files[0]) {
+        const url = URL.createObjectURL(input.files[0]);
+        previewPlayer.src = url;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function confirmarEnvio() {
+    const tipoDestinatario = document.querySelector('input[name="tipo_destinatario"]:checked');
+    const texto = document.getElementById('id_texto').value;
+    
+    if (!tipoDestinatario) {
+        alert('Por favor, selecione um tipo de destinatário.');
+        return false;
+    }
+    
+    if (!texto.trim()) {
+        alert('Por favor, digite uma mensagem.');
+        return false;
+    }
+    
+    // Obter informações dos filtros para mostrar na confirmação
+    let filtrosInfo = '';
+    
+    if (tipoDestinatario.value === 'DIZIMISTAS') {
+        const dizimistaEspecifico = document.getElementById('id_dizimista_especifico').value;
+        
+        if (dizimistaEspecifico) {
+            // Dizimista específico selecionado
+            const dizimistaSelect = document.getElementById('id_dizimista_especifico');
+            const dizimistaText = dizimistaSelect.options[dizimistaSelect.selectedIndex].text;
+            filtrosInfo = `Dizimista específico: ${dizimistaText}`;
+        } else {
+            // Usando filtros
+            const statusDizimista = document.getElementById('id_filtrar_dizimista').value;
+            const dataInicio = document.getElementById('id_data_nascimento_dizimista_inicio').value;
+            const dataFim = document.getElementById('id_data_nascimento_dizimista_fim').value;
+            
+            filtrosInfo = 'Dizimistas (filtros)';
+            if (statusDizimista) {
+                filtrosInfo += ` - Status: ${statusDizimista}`;
+            }
+            if (dataInicio || dataFim) {
+                filtrosInfo += ` - Data de Nascimento: ${dataInicio || 'Início'} a ${dataFim || 'Fim'}`;
+            }
+        }
+    } else if (tipoDestinatario.value === 'MEMBROS') {
+        const membroEspecifico = document.getElementById('id_membro_especifico').value;
+        
+        if (membroEspecifico) {
+            // Membro específico selecionado
+            const membroSelect = document.getElementById('id_membro_especifico');
+            const membroText = membroSelect.options[membroSelect.selectedIndex].text;
+            filtrosInfo = `Membro específico: ${membroText}`;
+        } else {
+            // Usando filtros
+            const statusMembro = document.getElementById('id_filtrar_membro').value;
+            const grupo = document.getElementById('id_grupo_membro').value;
+            const dataInicio = document.getElementById('id_data_nascimento_membro_inicio').value;
+            const dataFim = document.getElementById('id_data_nascimento_membro_fim').value;
+            
+            filtrosInfo = 'Membros (filtros)';
+            if (statusMembro) {
+                filtrosInfo += ` - Status: ${statusMembro}`;
+            }
+            if (grupo) {
+                const grupoSelect = document.getElementById('id_grupo_membro');
+                const grupoText = grupoSelect.options[grupoSelect.selectedIndex].text;
+                filtrosInfo += ` - Grupo: ${grupoText}`;
+            }
+            if (dataInicio || dataFim) {
+                filtrosInfo += ` - Data de Nascimento: ${dataInicio || 'Início'} a ${dataFim || 'Fim'}`;
+            }
+        }
+    }
+    
+    const mensagem = `Deseja enviar mensagem para ${filtrosInfo}?\n\nMensagem: ${texto.substring(0, 100)}${texto.length > 100 ? '...' : ''}`;
+    
+    return confirm(mensagem);
+}
+
+
+
+
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const textoMensagem = document.getElementById('id_texto');
+    textoMensagem.addEventListener('input', atualizarContador);
+    
+    // Inicializar estado dos campos
+    toggleCamposDestinatario();
+    toggleCamposMidia();
+});
+</script>
+{% endblock %} 

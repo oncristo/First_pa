@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Missas do dia {{ data|date:"d/m/Y" }} - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-day"></i> Missas do dia {{ data|date:"d/m/Y" }}</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'calendario_missa_dias' data.year data.month %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-calendar-alt"></i> Calendário
+                    </a>
+                    <a href="{% url 'missas_create' data.year data.month data.day %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Nova Missa
+                    </a>
+                </div>
+            </div>
+
+            <!-- Informações do dia -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Informações do Dia
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Data:</strong> {{ data|date:"d/m/Y" }}</p>
+                            <p><strong>Dia da Semana:</strong> {{ data|date:"l" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Total de Missas:</strong> {{ missas|length }}</p>
+                            <p><strong>Status:</strong> 
+                                {% if missas %}
+                                    <span class="badge bg-success">Com missas agendadas</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Sem missas agendadas</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de missas do dia -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> Missas Agendadas</h5>
+                </div>
+                <div class="card-body">
+                    {% if missas %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Horário</th>
+                                        <th>Descrição</th>
+                                        <th>Celebrante</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for missa in missas %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ missa.horario }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if missa.descricao %}
+                                                {{ missa.descricao }}
+                                            {% else %}
+                                                <span class="text-muted">Sem descrição</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if missa.celebrante %}
+                                                {{ missa.celebrante.nome_celebrante }}
+                                            {% else %}
+                                                <span class="text-muted">Não definido</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if missa.ativo %}
+                                                <span class="badge bg-success">Ativa</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inativa</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Nenhuma missa agendada</h4>
+                            <p class="text-muted">Não há missas agendadas para este dia.</p>
+                            <a href="{% url 'missas_create' data.year data.month data.day %}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Agendar Primeira Missa
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-images me-2"></i>
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Informações Básicas -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.data_mural.id_for_label }}" class="form-label">
+                                    <strong>Data do Evento *</strong>
+                                </label>
+                                {{ form.data_mural }}
+                                {% if form.data_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.data_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.titulo_mural.id_for_label }}" class="form-label">
+                                    <strong>Título do Mural *</strong>
+                                </label>
+                                {{ form.titulo_mural }}
+                                {% if form.titulo_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.titulo_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Fotos -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-camera me-2"></i>
+                                    Fotos do Mural
+                                </h5>
+                                <p class="text-muted small">Faça upload de até 5 fotos. Pelo menos uma foto é obrigatória.</p>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.foto1_mural.id_for_label }}" class="form-label">
+                                    <strong>Foto 1 *</strong>
+                                </label>
+                                {{ form.foto1_mural }}
+                                {% if form.foto1_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.foto1_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.foto2_mural.id_for_label }}" class="form-label">
+                                    Foto 2
+                                </label>
+                                {{ form.foto2_mural }}
+                                {% if form.foto2_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.foto2_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.foto3_mural.id_for_label }}" class="form-label">
+                                    Foto 3
+                                </label>
+                                {{ form.foto3_mural }}
+                                {% if form.foto3_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.foto3_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.foto4_mural.id_for_label }}" class="form-label">
+                                    Foto 4
+                                </label>
+                                {{ form.foto4_mural }}
+                                {% if form.foto4_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.foto4_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.foto5_mural.id_for_label }}" class="form-label">
+                                    Foto 5
+                                </label>
+                                {{ form.foto5_mural }}
+                                {% if form.foto5_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.foto5_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Legendas -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-comment me-2"></i>
+                                    Legendas das Fotos
+                                </h5>
+                                <p class="text-muted small">Adicione legendas para as fotos (opcional).</p>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.legenda1_mural.id_for_label }}" class="form-label">
+                                    Legenda Foto 1
+                                </label>
+                                {{ form.legenda1_mural }}
+                                {% if form.legenda1_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.legenda1_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.legenda2_mural.id_for_label }}" class="form-label">
+                                    Legenda Foto 2
+                                </label>
+                                {{ form.legenda2_mural }}
+                                {% if form.legenda2_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.legenda2_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.legenda3_mural.id_for_label }}" class="form-label">
+                                    Legenda Foto 3
+                                </label>
+                                {{ form.legenda3_mural }}
+                                {% if form.legenda3_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.legenda3_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.legenda4_mural.id_for_label }}" class="form-label">
+                                    Legenda Foto 4
+                                </label>
+                                {{ form.legenda4_mural }}
+                                {% if form.legenda4_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.legenda4_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.legenda5_mural.id_for_label }}" class="form-label">
+                                    Legenda Foto 5
+                                </label>
+                                {{ form.legenda5_mural }}
+                                {% if form.legenda5_mural.errors %}
+                                    <div class="text-danger small">
+                                        {{ form.legenda5_mural.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    {{ form.ativo }}
+                                    <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                        <strong>Mural Ativo</strong>
+                                    </label>
+                                    <div class="form-text">Se marcado, o mural aparecerá na visualização pública.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'mural_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>
+                                        Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        {{ action }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+</style>
+{% endblock %} 

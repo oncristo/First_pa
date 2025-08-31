@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dados da Paróquia{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-church me-2"></i>
+                        Dados da Paróquia
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if modo_edicao %}
+                        <!-- Formulário de Edição -->
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <!-- Informações Básicas -->
+                                <div class="col-md-6">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-info-circle me-2"></i>Informações Básicas
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.nome_paroquia.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.nome_paroquia.label }}
+                                        </label>
+                                        {{ form.nome_paroquia }}
+                                        {% if form.nome_paroquia.errors %}
+                                            <div class="text-danger small">{{ form.nome_paroquia.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.diocese.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.diocese.label }}
+                                        </label>
+                                        {{ form.diocese }}
+                                        {% if form.diocese.errors %}
+                                            <div class="text-danger small">{{ form.diocese.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.paroco.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.paroco.label }}
+                                        </label>
+                                        {{ form.paroco }}
+                                        {% if form.paroco.errors %}
+                                            <div class="text-danger small">{{ form.paroco.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.foto_paroco.id_for_label }}" class="form-label fw-bold">
+                                            <i class="fas fa-camera me-2"></i>{{ form.foto_paroco.label }}
+                                        </label>
+                                        <div class="input-group">
+                                            {{ form.foto_paroco }}
+                                            <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('{{ form.foto_paroco.id_for_label }}').click()">
+                                                <i class="fas fa-upload"></i> Escolher Arquivo
+                                            </button>
+                                        </div>
+                                        {% if form.foto_paroco.errors %}
+                                            <div class="text-danger small">{{ form.foto_paroco.errors.0 }}</div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Formatos aceitos: JPG, PNG, GIF. Tamanho máximo: 5MB.
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.secretario.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.secretario.label }}
+                                        </label>
+                                        {{ form.secretario }}
+                                        {% if form.secretario.errors %}
+                                            <div class="text-danger small">{{ form.secretario.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Endereço -->
+                                <div class="col-md-6">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Endereço
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.cep.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.cep.label }}
+                                        </label>
+                                        {{ form.cep }}
+                                        {% if form.cep.errors %}
+                                            <div class="text-danger small">{{ form.cep.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.endereco.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.endereco.label }}
+                                        </label>
+                                        {{ form.endereco }}
+                                        {% if form.endereco.errors %}
+                                            <div class="text-danger small">{{ form.endereco.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label for="{{ form.cidade.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.cidade.label }}
+                                                </label>
+                                                {{ form.cidade }}
+                                                {% if form.cidade.errors %}
+                                                    <div class="text-danger small">{{ form.cidade.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="{{ form.uf.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.uf.label }}
+                                                </label>
+                                                {{ form.uf }}
+                                                {% if form.uf.errors %}
+                                                    <div class="text-danger small">{{ form.uf.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.bairro.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.bairro.label }}
+                                        </label>
+                                        {{ form.bairro }}
+                                        {% if form.bairro.errors %}
+                                            <div class="text-danger small">{{ form.bairro.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contato -->
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-phone me-2"></i>Contato
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.telefone.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.telefone.label }}
+                                        </label>
+                                        {{ form.telefone }}
+                                        {% if form.telefone.errors %}
+                                            <div class="text-danger small">{{ form.telefone.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.email.label }}
+                                        </label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                            <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Dados Bancários -->
+                                <div class="col-md-6">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-university me-2"></i>Dados Bancários
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.cnpj.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.cnpj.label }}
+                                        </label>
+                                        {{ form.cnpj }}
+                                        {% if form.cnpj.errors %}
+                                            <div class="text-danger small">{{ form.cnpj.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.banco.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.banco.label }}
+                                        </label>
+                                        {{ form.banco }}
+                                        {% if form.banco.errors %}
+                                            <div class="text-danger small">{{ form.banco.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.agencia.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.agencia.label }}
+                                                </label>
+                                                {{ form.agencia }}
+                                                {% if form.agencia.errors %}
+                                                    <div class="text-danger small">{{ form.agencia.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.conta.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.conta.label }}
+                                                </label>
+                                                {{ form.conta }}
+                                                {% if form.conta.errors %}
+                                                    <div class="text-danger small">{{ form.conta.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dados PIX -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-qrcode me-2"></i>Dados PIX
+                                    </h5>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.pix_chave.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.pix_chave.label }}
+                                                </label>
+                                                {{ form.pix_chave }}
+                                                {% if form.pix_chave.errors %}
+                                                    <div class="text-danger small">{{ form.pix_chave.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ form.pix_tipo.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.pix_tipo.label }}
+                                                </label>
+                                                {{ form.pix_tipo }}
+                                                {% if form.pix_tipo.errors %}
+                                                    <div class="text-danger small">{{ form.pix_tipo.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.pix_beneficiario.id_for_label }}" class="form-label fw-bold">
+                                            {{ form.pix_beneficiario.label }}
+                                        </label>
+                                        {{ form.pix_beneficiario }}
+                                        {% if form.pix_beneficiario.errors %}
+                                            <div class="text-danger small">{{ form.pix_beneficiario.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label for="{{ form.pix_cidade.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.pix_cidade.label }}
+                                                </label>
+                                                {{ form.pix_cidade }}
+                                                {% if form.pix_cidade.errors %}
+                                                    <div class="text-danger small">{{ form.pix_cidade.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="{{ form.pix_uf.id_for_label }}" class="form-label fw-bold">
+                                                    {{ form.pix_uf.label }}
+                                                </label>
+                                                {{ form.pix_uf }}
+                                                {% if form.pix_uf.errors %}
+                                                    <div class="text-danger small">{{ form.pix_uf.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                                                    </div>
+                            </div>
+                        </div>
+
+                        <!-- Dados PIX -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-qrcode me-2"></i>Dados PIX
+                                </h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Chave PIX:</label>
+                                            <p class="form-control-plaintext">{{ paroquia.pix_chave|default:"Não informado" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Tipo da Chave PIX:</label>
+                                            <p class="form-control-plaintext">{{ paroquia.get_pix_tipo_display|default:"Não informado" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nome do Beneficiário PIX:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.pix_beneficiario|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Cidade do Beneficiário PIX:</label>
+                                            <p class="form-control-plaintext">{{ paroquia.pix_cidade|default:"Não informado" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">UF do Beneficiário PIX:</label>
+                                            <p class="form-control-plaintext">{{ paroquia.pix_uf|default:"Não informado" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-success btn-lg me-2">
+                                        <i class="fas fa-save me-2"></i>Gravar
+                                    </button>
+                                    <a href="{% url 'paroquia_detail_view' %}" class="btn btn-secondary btn-lg me-2">
+                                        <i class="fas fa-arrow-left me-2"></i>Voltar
+                                    </a>
+                                    <a href="{% url 'admin_area' %}" class="btn btn-outline-primary btn-lg">
+                                        <i class="fas fa-home me-2"></i>Área Admin
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    {% else %}
+                        <!-- Visualização dos Dados -->
+                        <div class="row">
+                            <!-- Informações Básicas -->
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Informações Básicas
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nome da Paróquia:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.nome_paroquia|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Diocese:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.diocese|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Pároco:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.paroco|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-camera me-2"></i>Foto do Pároco:
+                                    </label>
+                                    {% if paroquia.foto_paroco %}
+                                        <div class="text-center">
+                                            <img src="{{ paroquia.foto_paroco.url }}" alt="Foto do Pároco" class="img-thumbnail shadow-sm" style="max-width: 250px; max-height: 300px;">
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-file-image me-1"></i>
+                                                    Foto do Pároco
+                                                </small>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="text-center py-4 bg-light rounded">
+                                            <i class="fas fa-user-circle fa-3x text-muted mb-2"></i>
+                                            <p class="text-muted mb-0">Nenhuma foto cadastrada</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Secretário(a):</label>
+                                    <p class="form-control-plaintext">{{ paroquia.secretario|default:"Não informado" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Endereço -->
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Endereço
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">CEP:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.cep|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Endereço:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.endereco|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Cidade:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.cidade|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">UF:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.uf|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Bairro:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.bairro|default:"Não informado" }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contato e Dados Bancários -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-phone me-2"></i>Contato
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Telefone:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.telefone|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">E-mail:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.email|default:"Não informado" }}</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-university me-2"></i>Dados Bancários
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">CNPJ:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.cnpj|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Banco:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.banco|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Agência:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.agencia|default:"Não informado" }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Conta:</label>
+                                    <p class="form-control-plaintext">{{ paroquia.conta|default:"Não informado" }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <a href="{% url 'paroquia_detail_view' %}?edit=1" class="btn btn-primary btn-lg me-2">
+                                    <i class="fas fa-edit me-2"></i>Editar
+                                </a>
+                                <a href="{% url 'paroquia_editar_horarios' %}" class="btn btn-success btn-lg me-2">
+                                    <i class="fas fa-clock me-2"></i>Horários Fixos
+                                </a>
+                                <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-arrow-left me-2"></i>Retornar
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script para máscara do CEP -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cepInput = document.getElementById('cep');
+    if (cepInput) {
+        cepInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 8) {
+                value = value.substring(0, 8);
+            }
+            if (value.length > 5) {
+                value = value.substring(0, 5) + '-' + value.substring(5);
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %} 

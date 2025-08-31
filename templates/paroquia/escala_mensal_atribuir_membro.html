@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Atribuir Membro - {{ funcao.funcao }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Atribuir Membro
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Informações da Função</h6>
+                        <p class="mb-1"><strong>Função:</strong> {{ funcao.funcao }}</p>
+                        <p class="mb-1"><strong>Missa:</strong> {{ missa.data|date:"d/m/Y" }} às {{ missa.horario|time:"H:i" }}</p>
+                        <p class="mb-0"><strong>Ordem:</strong> {{ funcao.ordem }}</p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="membro_id" class="form-label">Selecione o Membro</label>
+                            <select name="membro_id" id="membro_id" class="form-select" required>
+                                <option value="">Escolha um membro...</option>
+                                {% for membro in membros_ativos %}
+                                    <option value="{{ membro.id }}">
+                                        {{ membro.nome_completo }}
+                                        {% if membro.apelido %} ({{ membro.apelido }}){% endif %}
+                                        {% if membro.funcao %} - {{ membro.funcao.nome_funcao }}{% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Apenas membros ativos são exibidos na lista.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'escala_mensal_celebracao' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-user-plus me-2"></i>Atribuir Membro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

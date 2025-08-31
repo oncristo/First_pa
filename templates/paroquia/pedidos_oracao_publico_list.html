@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Meus Pedidos de Orações - {{ paroquia.nome_paroquia|default:"Paróquia" }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabeçalho -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-pray text-primary me-2"></i>
+                        Meus Pedidos de Orações
+                    </h2>
+                    <p class="text-muted mb-0">Gerencie seus pedidos de oração, agradecimentos e louvores</p>
+                </div>
+                <div>
+                    <a href="{% url 'pedidos_oracao_publico_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Novo Pedido
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ total_pedidos }}</h4>
+                    <small>Total de Pedidos</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ pedidos_pendentes }}</h4>
+                    <small>Pendentes</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4 class="mb-0">{{ pedidos_realizados }}</h4>
+                    <small>Realizados</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Pedidos -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>
+                Meus Pedidos
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if pedidos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in pedidos %}
+                            <tr>
+                                <td>{{ pedido.data_pedido|date:"d/m/Y" }}</td>
+                                <td>{{ pedido.nome_solicitante }}</td>
+                                <td>{{ pedido.tipo_oracao }}</td>
+                                <td>
+                                    {% if pedido.status == 'PENDENTE' %}
+                                        <span class="badge bg-warning text-dark">Pendente</span>
+                                    {% elif pedido.status == 'AGENDADO' %}
+                                        <span class="badge bg-info">Agendado</span>
+                                    {% elif pedido.status == 'REALIZADO' %}
+                                        <span class="badge bg-success">Realizado</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ pedido.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'pedidos_oracao_publico_detail' pedido.pk %}" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="Visualizar">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        
+                                        {% if pedido.status not in 'AGENDADO,REALIZADO' %}
+                                            <a href="{% url 'pedidos_oracao_publico_update' pedido.pk %}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'pedidos_oracao_publico_delete' pedido.pk %}" 
+                                               class="btn btn-sm btn-outline-danger" 
+                                               title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-pray fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum pedido de oração encontrado</h5>
+                    <p class="text-muted">Você ainda não fez nenhum pedido de oração.</p>
+                    <a href="{% url 'pedidos_oracao_publico_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Fazer Primeiro Pedido
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Informações sobre Status -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Informações sobre os Status:</h6>
+                <ul class="mb-0">
+                    <li><strong>Pendente:</strong> Pedido recebido e aguardando processamento</li>
+                    <li><strong>Agendado:</strong> Pedido agendado para ser realizado</li>
+                    <li><strong>Realizado:</strong> Pedido já foi realizado</li>
+                </ul>
+                <hr class="my-2">
+                <small class="text-muted">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    Pedidos com status "Agendado" ou "Realizado" não podem ser editados ou excluídos.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

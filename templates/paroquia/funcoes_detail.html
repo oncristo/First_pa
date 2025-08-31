@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes da Função - {{ funcao.nome_funcao }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>
+                        Detalhes da Função
+                    </h4>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'funcoes_update' funcao.pk %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-edit me-1"></i>
+                            Editar
+                        </a>
+                        <a href="{% url 'funcoes_delete' funcao.pk %}" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-trash me-1"></i>
+                            Excluir
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <h6 class="text-muted text-uppercase mb-2">Nome da Função</h6>
+                                <h4 class="text-primary">{{ funcao.nome_funcao }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <h6 class="text-muted text-uppercase mb-2">Grupo</h6>
+                                <span class="badge bg-info fs-6">{{ funcao.grupo.nome_grupo }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-4">
+                                <h6 class="text-muted text-uppercase mb-2">Informações Adicionais</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>ID:</strong> {{ funcao.id }}</p>
+                                        <p><strong>Data de Criação:</strong> {{ funcao.created_at|date:"d/m/Y H:i" }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Última Atualização:</strong> {{ funcao.updated_at|date:"d/m/Y H:i" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'funcoes_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Voltar à Lista
+                            </a>
+                            <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-1"></i>
+                                Área Admin
+                            </a>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'funcoes_update' funcao.pk %}" class="btn btn-warning">
+                                <i class="fas fa-edit me-1"></i>
+                                Editar Função
+                            </a>
+                            <a href="{% url 'funcoes_delete' funcao.pk %}" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>
+                                Excluir Função
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

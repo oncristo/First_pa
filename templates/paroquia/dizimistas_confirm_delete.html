@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Dizimista - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                    </h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <img src="{{ dizimista.get_foto_url }}" 
+                             class="img-fluid rounded-circle mb-3" 
+                             style="width: 150px; height: 150px; object-fit: cover;"
+                             alt="Foto de {{ dizimista.nome }}">
+                        
+                        <h4 class="text-danger">{{ dizimista.nome }}</h4>
+                        <p class="text-muted">{{ dizimista.telefone }}</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>Atenção!</h5>
+                        <p class="mb-0">
+                            Você está prestes a excluir permanentemente este dizimista. 
+                            Esta ação não pode ser desfeita.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <strong>Nome:</strong><br>
+                            {{ dizimista.nome }}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Telefone:</strong><br>
+                            {{ dizimista.telefone }}
+                        </div>
+                        {% if dizimista.email %}
+                        <div class="col-md-6 mb-2">
+                            <strong>E-mail:</strong><br>
+                            {{ dizimista.email }}
+                        </div>
+                        {% endif %}
+                        {% if dizimista.cidade %}
+                        <div class="col-md-6 mb-2">
+                            <strong>Cidade:</strong><br>
+                            {{ dizimista.cidade }}{% if dizimista.estado %}, {{ dizimista.estado }}{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+                            </button>
+                            <a href="{% url 'dizimistas_detail' dizimista.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i>Sair
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gerar Pendências Mensais{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>Gerar Pendências Mensais</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Estatísticas dos Dizimistas -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h5><i class="fas fa-users"></i></h5>
+                                    <h4>{{ total_dizimistas }}</h4>
+                                    <small>Total de Dizimistas Ativos</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h5><i class="fas fa-check-circle"></i></h5>
+                                    <h4>{{ dizimistas_com_valor }}</h4>
+                                    <small>Com Valor Definido</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h5><i class="fas fa-exclamation-triangle"></i></h5>
+                                    <h4>{{ dizimistas_sem_valor }}</h4>
+                                    <small>Sem Valor Definido</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h5><i class="fas fa-dollar-sign"></i></h5>
+                                    <h4>R$ {{ valor_medio|floatformat:2 }}</h4>
+                                    <small>Valor Médio</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>Como funciona</h5>
+                        <p class="mb-0">
+                            Esta funcionalidade cria automaticamente pendências de dízimo para todos os dizimistas ativos 
+                            do mês e ano selecionados. <strong>O sistema usa o valor individual de cada dizimista</strong> 
+                            (cadastrado no perfil do dizimista). Se o dizimista não tiver valor definido, será usado o valor padrão informado abaixo.
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="mes" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Mês *
+                                </label>
+                                <select name="mes" id="mes" class="form-control" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="1" {% if mes_atual == 1 %}selected{% endif %}>Janeiro</option>
+                                    <option value="2" {% if mes_atual == 2 %}selected{% endif %}>Fevereiro</option>
+                                    <option value="3" {% if mes_atual == 3 %}selected{% endif %}>Março</option>
+                                    <option value="4" {% if mes_atual == 4 %}selected{% endif %}>Abril</option>
+                                    <option value="5" {% if mes_atual == 5 %}selected{% endif %}>Maio</option>
+                                    <option value="6" {% if mes_atual == 6 %}selected{% endif %}>Junho</option>
+                                    <option value="7" {% if mes_atual == 7 %}selected{% endif %}>Julho</option>
+                                    <option value="8" {% if mes_atual == 8 %}selected{% endif %}>Agosto</option>
+                                    <option value="9" {% if mes_atual == 9 %}selected{% endif %}>Setembro</option>
+                                    <option value="10" {% if mes_atual == 10 %}selected{% endif %}>Outubro</option>
+                                    <option value="11" {% if mes_atual == 11 %}selected{% endif %}>Novembro</option>
+                                    <option value="12" {% if mes_atual == 12 %}selected{% endif %}>Dezembro</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="ano" class="form-label">
+                                    <i class="fas fa-calendar-alt me-1"></i>Ano *
+                                </label>
+                                <input type="number" name="ano" id="ano" class="form-control" 
+                                       value="{{ ano_atual }}" min="2020" max="2030" required>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="valor_padrao" class="form-label">
+                                    <i class="fas fa-dollar-sign me-1"></i>Valor Padrão (R$)
+                                </label>
+                                <input type="number" name="valor_padrao" id="valor_padrao" 
+                                       class="form-control" value="50.00" step="0.01" min="0.01" required>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Usado apenas para dizimistas sem valor individual definido
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Atenção</h6>
+                            <ul class="mb-0">
+                                <li>Serão criadas pendências apenas para dizimistas com status "Ativo"</li>
+                                <li><strong>Prioridade:</strong> Valor individual do dizimista > Valor padrão informado</li>
+                                <li>Se já existir uma pendência para o mesmo mês/ano, ela não será duplicada</li>
+                                <li>O vencimento será sempre no último dia do mês selecionado</li>
+                                <li>Esta ação não pode ser desfeita facilmente</li>
+                            </ul>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row mt-4">
+                            <div class="col-md-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-calendar-plus me-2"></i>Gerar Pendências
+                                </button>
+                                <a href="{% url 'gestao_doacoes_dashboard' %}" class="btn btn-secondary btn-lg ms-2">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Definir ano atual como padrão se não estiver definido
+document.addEventListener('DOMContentLoaded', function() {
+    const anoInput = document.getElementById('ano');
+    if (!anoInput.value) {
+        anoInput.value = new Date().getFullYear();
+    }
+    
+    // Definir valor padrão baseado na média se disponível
+    const valorPadraoInput = document.getElementById('valor_padrao');
+    if (valorPadraoInput && valorPadraoInput.value === '50.00') {
+        // Se o valor médio estiver disponível, usar como sugestão
+        const valorMedio = parseFloat('{{ valor_medio|default:50.00 }}');
+        if (valorMedio > 0) {
+            valorPadraoInput.value = valorMedio.toFixed(2);
+        }
+    }
+});
+</script>
+{% endblock %} 

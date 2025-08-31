@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendário de Missas - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-alt"></i> Calendário de Missas</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'calendario_missa_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Incluir Mês
+                    </a>
+                </div>
+            </div>
+
+            <!-- Estatísticas rápidas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total de Missas</h5>
+                            <h3>{{ total_missas }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de busca -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-search"></i> Buscar Missas por Mês/Ano</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-10">
+                            {{ search_form.mes_ano }}
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de missas -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> Missas Agendadas</h5>
+                </div>
+                <div class="card-body">
+                    {% if missas_por_data %}
+                        {% for data_str, missas in missas_por_data.items %}
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-calendar-day"></i> {{ data_str }}
+                                    <span class="badge bg-primary ms-2">{{ missas|length }} missa(s)</span>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for missa in missas %}
+                                    <div class="col-md-6 mb-2">
+                                        <div class="p-2 border rounded">
+                                            <div>
+                                                <strong>{{ missa.horario }}</strong>
+                                                {% if missa.descricao %}
+                                                    <br><small class="text-muted">{{ missa.descricao }}</small>
+                                                {% endif %}
+                                                {% if missa.celebrante %}
+                                                    <br><small class="text-info">Celebrante: {{ missa.celebrante.nome_celebrante }}</small>
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Nenhuma missa encontrada</h4>
+                            <p class="text-muted">Não há missas agendadas ou que correspondam aos critérios de busca.</p>
+                            <a href="{% url 'calendario_missa_create' %}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Criar Primeiro Calendário
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

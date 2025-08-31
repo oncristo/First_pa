@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ paroquia.nome_paroquia|default:"Paróquia" }} - Informações{% endblock %}
+
+{% block extra_css %}
+<style>
+    .paroquia-hero {
+        background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+        color: white;
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .paroquia-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .paroquia-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .paroquia-logo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid rgba(255,255,255,0.3);
+        object-fit: cover;
+        margin-bottom: 2rem;
+    }
+    
+    .info-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .info-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .info-body {
+        padding: 2rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .info-item:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .info-content h5 {
+        margin: 0;
+        color: #495057;
+        font-weight: 600;
+    }
+    
+    .info-content p {
+        margin: 0;
+        color: #6c757d;
+    }
+    
+    .map-container {
+        height: 400px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .contact-card {
+        background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .contact-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .btn-voltar {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        border-radius: 50px;
+        padding: 1rem 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    @media (max-width: 768px) {
+        .paroquia-hero {
+            padding: 2rem 0;
+        }
+        
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .btn-voltar {
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="paroquia-hero">
+    <div class="container paroquia-hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                {% if paroquia and paroquia.foto_paroco %}
+                    <img src="{{ paroquia.foto_paroco.url }}" alt="Foto do Pároco" class="paroquia-logo">
+                {% else %}
+                    <div class="paroquia-logo d-flex align-items-center justify-content-center bg-light text-dark">
+                        <i class="fas fa-church fa-3x"></i>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold mb-3">
+                    {{ paroquia.nome_paroquia|default:"Nossa Paróquia" }}
+                </h1>
+                {% if paroquia and paroquia.diocese %}
+                    <p class="lead mb-2">
+                        <i class="fas fa-cross me-2"></i>
+                        Diocese de {{ paroquia.diocese.nome_diocesse }}
+                    </p>
+                {% endif %}
+                {% if paroquia and paroquia.paroco %}
+                    <p class="mb-0">
+                        <i class="fas fa-user-tie me-2"></i>
+                        Pároco: {{ paroquia.paroco }}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    {% if paroquia %}
+        <!-- Informações de Contato -->
+        <div class="info-section">
+            <div class="info-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-address-book me-2 text-primary"></i>
+                    Informações de Contato
+                </h3>
+            </div>
+            <div class="info-body">
+                <div class="contact-grid">
+                    {% if paroquia.telefone %}
+                    <div class="contact-card">
+                        <div class="contact-icon text-primary">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h5>Telefone</h5>
+                        <p class="mb-0">{{ paroquia.telefone }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if paroquia.email %}
+                    <div class="contact-card">
+                        <div class="contact-icon text-success">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h5>E-mail</h5>
+                        <p class="mb-0">{{ paroquia.email }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if paroquia.secretario %}
+                    <div class="contact-card">
+                        <div class="contact-icon text-info">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5>Secretário(a)</h5>
+                        <p class="mb-0">{{ paroquia.secretario }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Endereço -->
+        {% if paroquia.endereco or paroquia.cidade %}
+        <div class="info-section">
+            <div class="info-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                    Localização
+                </h3>
+            </div>
+            <div class="info-body">
+                <div class="info-item">
+                    <div class="info-icon bg-danger">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Endereço</h5>
+                        <p class="mb-0">
+                            {% if paroquia.endereco %}{{ paroquia.endereco }}{% endif %}
+                            {% if paroquia.bairro %}, {{ paroquia.bairro }}{% endif %}
+                            {% if paroquia.cidade %}, {{ paroquia.cidade }}{% endif %}
+                            {% if paroquia.uf %}/{{ paroquia.uf }}{% endif %}
+                            {% if paroquia.cep %}, CEP: {{ paroquia.cep }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Mapa do Google -->
+                {% if endereco_completo %}
+                <div class="map-container mt-4">
+                    <iframe
+                        width="100%"
+                        height="100%"
+                        frameborder="0"
+                        style="border:0"
+                        src="https://www.google.com/maps/embed/v1/place?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&q={{ endereco_completo|urlencode }}"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Dados PIX (se disponível) -->
+        {% if paroquia.pix_chave %}
+        <div class="info-section">
+            <div class="info-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-qrcode me-2 text-success"></i>
+                    Doações via PIX
+                </h3>
+            </div>
+            <div class="info-body">
+                <div class="info-item">
+                    <div class="info-icon bg-success">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Chave PIX</h5>
+                        <p class="mb-0">{{ paroquia.pix_chave }}</p>
+                        {% if paroquia.pix_tipo %}
+                            <small class="text-muted">Tipo: {{ paroquia.get_pix_tipo_display }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if paroquia.pix_beneficiario %}
+                <div class="info-item">
+                    <div class="info-icon bg-info">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Beneficiário</h5>
+                        <p class="mb-0">{{ paroquia.pix_beneficiario }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <div class="info-section">
+            <div class="info-body text-center">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h4>Informações não disponíveis</h4>
+                <p class="text-muted">As informações da paróquia ainda não foram cadastradas.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Botão Voltar -->
+<a href="{% url 'home' %}" class="btn btn-primary btn-voltar">
+    <i class="fas fa-arrow-left me-2"></i>Voltar
+</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animação suave ao scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const infoItems = document.querySelectorAll('.info-item');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+        
+        infoItems.forEach(item => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
+            item.style.transition = 'all 0.6s ease';
+            observer.observe(item);
+        });
+    });
+</script>
+{% endblock %} 

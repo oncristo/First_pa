@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - On Cristo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .offline-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 90%;
+        }
+        .offline-icon {
+            font-size: 4rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+        .retry-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        .cached-content {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .cached-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            transition: background-color 0.2s;
+        }
+        .cached-item:hover {
+            background-color: #e9ecef;
+        }
+        .cached-item:last-child {
+            border-bottom: none;
+        }
+        .cached-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="offline-card p-5 text-center">
+            <div class="offline-icon">
+                <i class="fas fa-wifi-slash"></i>
+            </div>
+            
+            <h2 class="text-dark mb-3">Sem Conexão</h2>
+            
+            <p class="text-muted mb-4">
+                Parece que você está offline. Algumas funcionalidades podem não estar disponíveis, 
+                mas você ainda pode acessar o conteúdo que foi baixado anteriormente.
+            </p>
+            
+            <button class="btn btn-primary retry-button mb-4" onclick="checkConnection()">
+                <i class="fas fa-sync-alt me-2"></i>
+                Tentar Novamente
+            </button>
+            
+            <div class="cached-content">
+                <h5 class="text-dark mb-3">
+                    <i class="fas fa-download me-2"></i>
+                    Conteúdo Disponível Offline
+                </h5>
+                
+                <div class="cached-item">
+                    <div class="cached-icon bg-primary">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div class="text-start">
+                        <strong>Avisos da Paróquia</strong>
+                        <br>
+                        <small class="text-muted">Últimos avisos salvos</small>
+                    </div>
+                </div>
+                
+                <div class="cached-item">
+                    <div class="cached-icon bg-success">
+                        <i class="fas fa-church"></i>
+                    </div>
+                    <div class="text-start">
+                        <strong>Horários de Missas</strong>
+                        <br>
+                        <small class="text-muted">Horários fixos salvos</small>
+                    </div>
+                </div>
+                
+                <div class="cached-item">
+                    <div class="cached-icon bg-info">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="text-start">
+                        <strong>Eventos</strong>
+                        <br>
+                        <small class="text-muted">Próximos eventos salvos</small>
+                    </div>
+                </div>
+                
+                <div class="cached-item">
+                    <div class="cached-icon bg-warning">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="text-start">
+                        <strong>Informações da Paróquia</strong>
+                        <br>
+                        <small class="text-muted">Dados de contato salvos</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <small class="text-muted">
+                    <i class="fas fa-clock me-1"></i>
+                    Última sincronização: <span id="lastSync">Carregando...</span>
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Verificar conexão
+        function checkConnection() {
+            if (navigator.onLine) {
+                window.location.reload();
+            } else {
+                showMessage('Ainda sem conexão. Tente novamente em alguns instantes.', 'warning');
+            }
+        }
+
+        // Mostrar mensagem
+        function showMessage(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 1000;
+                max-width: 300px;
+            `;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Atualizar última sincronização
+        function updateLastSync() {
+            const lastSync = localStorage.getItem('lastSync');
+            if (lastSync) {
+                const date = new Date(lastSync);
+                document.getElementById('lastSync').textContent = date.toLocaleString('pt-BR');
+            } else {
+                document.getElementById('lastSync').textContent = 'Nunca';
+            }
+        }
+
+        // Detectar quando voltar online
+        window.addEventListener('online', () => {
+            showMessage('Conexão restaurada! Recarregando...', 'success');
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        });
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLastSync();
+        });
+    </script>
+</body>
+</html> 

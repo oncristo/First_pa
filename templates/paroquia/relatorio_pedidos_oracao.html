@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Relatório de Pedidos de Orações{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Cabeçalho -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-praying-hands text-primary"></i> Relatório de Pedidos de Orações
+                </h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                    <button onclick="window.print()" class="btn btn-success">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                    <button onclick="exportarPDF()" class="btn btn-danger">
+                        <i class="fas fa-file-pdf"></i> Exportar PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total de Pedidos</h5>
+                            <h3>{{ total_pedidos }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Pendentes</h5>
+                            <h3>{{ pedidos_pendentes }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Realizados</h5>
+                            <h3>{{ pedidos_realizados }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Filtros -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter"></i> Filtros do Relatório
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="{{ search_form.nome_solicitante.id_for_label }}" class="form-label">
+                                {{ search_form.nome_solicitante.label }}
+                            </label>
+                            {{ search_form.nome_solicitante }}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ search_form.tipo_oracao.id_for_label }}" class="form-label">
+                                {{ search_form.tipo_oracao.label }}
+                            </label>
+                            {{ search_form.tipo_oracao }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.status.id_for_label }}" class="form-label">
+                                {{ search_form.status.label }}
+                            </label>
+                            {{ search_form.status }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.data_inicio.id_for_label }}" class="form-label">
+                                {{ search_form.data_inicio.label }}
+                            </label>
+                            {{ search_form.data_inicio }}
+                        </div>
+                        <div class="col-md-2">
+                            <label for="{{ search_form.data_fim.id_for_label }}" class="form-label">
+                                {{ search_form.data_fim.label }}
+                            </label>
+                            {{ search_form.data_fim }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                            <a href="{% url 'relatorio_pedidos_oracao' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Limpar Filtros
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Resultados do Relatório
+                        {% if filtros_aplicados %}
+                            <span class="badge bg-info">Filtros Aplicados</span>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nome do Solicitante</th>
+                                        <th>Telefone</th>
+                                        <th>Data do Pedido</th>
+                                        <th>Tipo de Oração</th>
+                                        <th>Status</th>
+                                        <th>Usuário</th>
+                                        <th>Descrição</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pedido in page_obj %}
+                                    <tr>
+                                        <td>{{ pedido.id }}</td>
+                                        <td>{{ pedido.nome_solicitante }}</td>
+                                        <td>{{ pedido.telefone_pedinte }}</td>
+                                        <td>{{ pedido.data_pedido|date:"d/m/Y" }}</td>
+                                        <td>{{ pedido.tipo_oracao }}</td>
+                                        <td>
+                                            {% if pedido.status == 'PENDENTE' %}
+                                                <span class="badge bg-warning">Pendente</span>
+                                            {% elif pedido.status == 'REALIZADO' %}
+                                                <span class="badge bg-success">Realizado</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ pedido.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ pedido.usuario.username|default:"-" }}</td>
+                                        <td>
+                                            {% if pedido.descricao %}
+                                                <span title="{{ pedido.descricao }}">
+                                                    {{ pedido.descricao|truncatechars:50 }}
+                                                </span>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginação -->
+                        {% if page_obj.has_other_pages %}
+                        <nav aria-label="Paginação do relatório">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.nome_solicitante %}&nome_solicitante={{ request.GET.nome_solicitante }}{% endif %}{% if request.GET.tipo_oracao %}&tipo_oracao={{ request.GET.tipo_oracao }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle"></i> Nenhum pedido de oração encontrado com os filtros aplicados.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportarPDF() {
+    // Função placeholder para exportação PDF
+    alert('Funcionalidade de exportação PDF será implementada em breve!');
+}
+</script>
+
+<style>
+@media print {
+    .btn, .card-header, .pagination {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    .table {
+        font-size: 12px;
+    }
+}
+</style>
+{% endblock %} 

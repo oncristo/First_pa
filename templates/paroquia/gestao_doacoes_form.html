@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row bg-primary text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fas fa-edit me-2"></i>{{ title }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'gestao_doacoes_list' %}" class="btn btn-light btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-hand-holding-usd me-2"></i>Dados da Doação/Dízimo</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Dizimista -->
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.dizimista.id_for_label }}" class="form-label">
+                                    <i class="fas fa-user me-1"></i>{{ form.dizimista.label }}
+                                </label>
+                                {{ form.dizimista }}
+                                {% if form.dizimista.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.dizimista.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Tipo e Valor -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.tipo.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tag me-1"></i>{{ form.tipo.label }}
+                                </label>
+                                {{ form.tipo }}
+                                {% if form.tipo.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.tipo.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.valor.id_for_label }}" class="form-label">
+                                    <i class="fas fa-dollar-sign me-1"></i>{{ form.valor.label }}
+                                </label>
+                                {{ form.valor }}
+                                {% if form.valor.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.valor.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Data de Vencimento -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_vencimento.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>{{ form.data_vencimento.label }}
+                                </label>
+                                {{ form.data_vencimento }}
+                                {% if form.data_vencimento.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.data_vencimento.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                                    <i class="fas fa-info-circle me-1"></i>{{ form.status.label }}
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.status.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Data de Recebimento -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_recebimento.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar-check me-1"></i>{{ form.data_recebimento.label }}
+                                </label>
+                                {{ form.data_recebimento }}
+                                {% if form.data_recebimento.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.data_recebimento.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Preencha apenas se a doação foi recebida</small>
+                            </div>
+
+                            <!-- Forma de Pagamento -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.forma_pagamento.id_for_label }}" class="form-label">
+                                    <i class="fas fa-credit-card me-1"></i>{{ form.forma_pagamento.label }}
+                                </label>
+                                {{ form.forma_pagamento }}
+                                {% if form.forma_pagamento.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.forma_pagamento.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Preencha apenas se a doação foi recebida</small>
+                            </div>
+
+                            <!-- Observações -->
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.observacoes.id_for_label }}" class="form-label">
+                                    <i class="fas fa-sticky-note me-1"></i>{{ form.observacoes.label }}
+                                </label>
+                                {{ form.observacoes }}
+                                {% if form.observacoes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.observacoes.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row mt-4">
+                            <div class="col-md-12 text-center">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-save me-2"></i>{{ action }}
+                                </button>
+                                <a href="{% url 'gestao_doacoes_list' %}" class="btn btn-secondary btn-lg ms-2">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mostrar/ocultar campos baseado no status
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('{{ form.status.id_for_label }}');
+    const dataRecebimentoField = document.getElementById('{{ form.data_recebimento.id_for_label }}').closest('.col-md-6');
+    const formaPagamentoField = document.getElementById('{{ form.forma_pagamento.id_for_label }}').closest('.col-md-6');
+    
+    function toggleRecebimentoFields() {
+        const status = statusSelect.value;
+        if (status === 'RECEBIDO') {
+            dataRecebimentoField.style.display = 'block';
+            formaPagamentoField.style.display = 'block';
+        } else {
+            dataRecebimentoField.style.display = 'none';
+            formaPagamentoField.style.display = 'none';
+        }
+    }
+    
+    statusSelect.addEventListener('change', toggleRecebimentoFields);
+    toggleRecebimentoFields(); // Executar na carga inicial
+});
+</script>
+{% endblock %} 

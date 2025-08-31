@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Relatório de Dízimos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row bg-primary text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fas fa-chart-pie me-2"></i>Relatório de Dízimos</h2>
+            <p class="mb-0">Análise completa de dízimos e doações da paróquia</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'admin_area' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulário de Filtros -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtros do Relatório</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="filtroForm">
+                        {% csrf_token %}
+                        <div class="row">
+                            <!-- Período -->
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-calendar me-2"></i>Período</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Data Inicial</label>
+                                        <input type="date" name="data_inicial" class="form-control" value="{{ data_inicial|date:'Y-m-d' }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Data Final</label>
+                                        <input type="date" name="data_final" class="form-control" value="{{ data_final|date:'Y-m-d' }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Filtros -->
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-cog me-2"></i>Filtros</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tipo</label>
+                                        <select name="tipo_filtro" class="form-select">
+                                            <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos os Tipos</option>
+                                            <option value="DIZIMO" {% if tipo_filtro == 'DIZIMO' %}selected{% endif %}>Dízimo</option>
+                                            <option value="DOACAO" {% if tipo_filtro == 'DOACAO' %}selected{% endif %}>Doação</option>
+                                            <option value="OFERTA" {% if tipo_filtro == 'OFERTA' %}selected{% endif %}>Oferta</option>
+                                            <option value="OUTRO" {% if tipo_filtro == 'OUTRO' %}selected{% endif %}>Outro</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status</label>
+                                        <select name="status_filtro" class="form-select">
+                                            <option value="TODOS" {% if status_filtro == 'TODOS' %}selected{% endif %}>Todos os Status</option>
+                                            <option value="PENDENTE" {% if status_filtro == 'PENDENTE' %}selected{% endif %}>Pendente</option>
+                                            <option value="RECEBIDO" {% if status_filtro == 'RECEBIDO' %}selected{% endif %}>Recebido</option>
+                                            <option value="ATRASADO" {% if status_filtro == 'ATRASADO' %}selected{% endif %}>Atrasado</option>
+                                            <option value="CANCELADO" {% if status_filtro == 'CANCELADO' %}selected{% endif %}>Cancelado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <!-- Forma de Pagamento -->
+                            <div class="col-md-4">
+                                <label class="form-label">Forma de Pagamento</label>
+                                <select name="forma_pagamento" class="form-select">
+                                    <option value="TODOS" {% if forma_pagamento == 'TODOS' %}selected{% endif %}>Todas as Formas</option>
+                                    <option value="DINHEIRO" {% if forma_pagamento == 'DINHEIRO' %}selected{% endif %}>Dinheiro</option>
+                                    <option value="PIX" {% if forma_pagamento == 'PIX' %}selected{% endif %}>PIX</option>
+                                    <option value="CARTAO" {% if forma_pagamento == 'CARTAO' %}selected{% endif %}>Cartão</option>
+                                    <option value="TRANSFERENCIA" {% if forma_pagamento == 'TRANSFERENCIA' %}selected{% endif %}>Transferência</option>
+                                    <option value="CHEQUE" {% if forma_pagamento == 'CHEQUE' %}selected{% endif %}>Cheque</option>
+                                    <option value="OUTRO" {% if forma_pagamento == 'OUTRO' %}selected{% endif %}>Outro</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Faixa de Valor -->
+                            <div class="col-md-4">
+                                <label class="form-label">Valor Mínimo (R$)</label>
+                                <input type="number" name="valor_minimo" class="form-control" step="0.01" value="{{ valor_minimo }}" placeholder="0.00">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label">Valor Máximo (R$)</label>
+                                <input type="number" name="valor_maximo" class="form-control" step="0.01" value="{{ valor_maximo }}" placeholder="999999.99">
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search me-2"></i>Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if filtros_aplicados %}
+    <!-- Estatísticas Gerais -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Estatísticas Gerais</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="border rounded p-3">
+                                <h3 class="text-primary">{{ total_registros }}</h3>
+                                <p class="mb-0">Total de Registros</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="border rounded p-3">
+                                <h3 class="text-success">R$ {{ total_valor|floatformat:2 }}</h3>
+                                <p class="mb-0">Valor Total</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="border rounded p-3">
+                                <h3 class="text-info">R$ {{ valor_medio|floatformat:2 }}</h3>
+                                <p class="mb-0">Valor Médio</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="border rounded p-3">
+                                <h3 class="text-warning">{{ dados_relatorio|length }}</h3>
+                                <p class="mb-0">Resultados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas por Status -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-check-circle me-2"></i>Recebidos</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ recebidos.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ recebidos.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Pendentes</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-warning">{{ pendentes.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ pendentes.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Atrasados</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-danger">{{ atrasados.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ atrasados.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas por Tipo -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-hands-helping me-2"></i>Dízimos</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-primary">{{ dizimos.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ dizimos.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-gift me-2"></i>Doações</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ doacoes.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ doacoes.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-coins me-2"></i>Ofertas</h6>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="text-info">{{ ofertas.count|default:0 }}</h4>
+                    <p class="mb-0">R$ {{ ofertas.valor|default:0|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 10 Dizimistas -->
+    {% if top_dizimistas %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top 10 Dizimistas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Posição</th>
+                                    <th>Dizimista</th>
+                                    <th>Total Doado</th>
+                                    <th>Quantidade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in top_dizimistas %}
+                                <tr>
+                                    <td><span class="badge bg-primary">{{ forloop.counter }}</span></td>
+                                    <td>{{ item.dizimista__nome }}</td>
+                                    <td class="text-success fw-bold">R$ {{ item.total|floatformat:2 }}</td>
+                                    <td>{{ item.count }} registro(s)</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tabela de Resultados -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>Resultados do Relatório</h5>
+                    <div>
+                        <button class="btn btn-light btn-sm" onclick="window.print()">
+                            <i class="fas fa-print me-1"></i>Imprimir
+                        </button>
+                        <button class="btn btn-light btn-sm ms-2" onclick="exportarExcel()">
+                            <i class="fas fa-file-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if dados_relatorio %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="tabelaRelatorio">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Dizimista</th>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                    <th>Vencimento</th>
+                                    <th>Recebimento</th>
+                                    <th>Status</th>
+                                    <th>Pagamento</th>
+                                    <th>Dias Atraso</th>
+                                    <th>Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in dados_relatorio %}
+                                <tr>
+                                    <td>{{ item.dizimista }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ item.tipo }}</span>
+                                    </td>
+                                    <td class="fw-bold text-success">R$ {{ item.valor|floatformat:2 }}</td>
+                                    <td>{{ item.data_vencimento|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {% if item.data_recebimento %}
+                                            {{ item.data_recebimento|date:"d/m/Y" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.status == 'Recebido' %}
+                                            <span class="badge bg-success">{{ item.status }}</span>
+                                        {% elif item.status == 'Pendente' %}
+                                            <span class="badge bg-warning">{{ item.status }}</span>
+                                        {% elif item.status == 'Atrasado' %}
+                                            <span class="badge bg-danger">{{ item.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ item.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.forma_pagamento }}</td>
+                                    <td>
+                                        {% if item.dias_atraso > 0 %}
+                                            <span class="badge bg-danger">{{ item.dias_atraso }} dias</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.observacoes != 'N/A' %}
+                                            <span class="text-muted">{{ item.observacoes|truncatechars:30 }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum resultado encontrado</h5>
+                        <p class="text-muted">Tente ajustar os filtros para encontrar os dados desejados.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function exportarExcel() {
+    // Função para exportar para Excel (implementação futura)
+    alert('Funcionalidade de exportação para Excel será implementada em breve!');
+}
+
+// Definir datas padrão (último mês)
+document.addEventListener('DOMContentLoaded', function() {
+    if (!document.querySelector('input[name="data_inicial"]').value) {
+        const hoje = new Date();
+        const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+        
+        document.querySelector('input[name="data_inicial"]').value = primeiroDia.toISOString().split('T')[0];
+        document.querySelector('input[name="data_final"]').value = ultimoDia.toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %} 

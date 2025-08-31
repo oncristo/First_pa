@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row bg-success text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fab fa-whatsapp me-2"></i>{{ title }}</h2>
+            <p class="mb-0">Preencha os dados da celebração agendada</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'celebracao_list' %}" class="btn btn-light me-2">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+            <a href="{% url 'admin_area' %}" class="btn btn-outline-light">
+                <i class="fas fa-home me-1"></i>Sair
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5><i class="fas fa-edit me-2"></i>Dados da Celebração</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Informações da Celebração -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-church me-2"></i>Informações da Celebração
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.tipo_celebracao.id_for_label }}" class="form-label">
+                                    {{ form.tipo_celebracao.label }} *
+                                </label>
+                                {{ form.tipo_celebracao }}
+                                {% if form.tipo_celebracao.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.tipo_celebracao.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.local.id_for_label }}" class="form-label">
+                                    {{ form.local.label }}
+                                </label>
+                                {{ form.local }}
+                                {% if form.local.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.local.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_celebracao.id_for_label }}" class="form-label">
+                                    {{ form.data_celebracao.label }} *
+                                </label>
+                                {{ form.data_celebracao }}
+                                {% if form.data_celebracao.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.data_celebracao.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.horario.id_for_label }}" class="form-label">
+                                    {{ form.horario.label }} *
+                                </label>
+                                {{ form.horario }}
+                                {% if form.horario.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.horario.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.participantes.id_for_label }}" class="form-label">
+                                    {{ form.participantes.label }}
+                                </label>
+                                {{ form.participantes }}
+                                {% if form.participantes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.participantes.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                                    {{ form.status.label }}
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.status.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Informações do Solicitante -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-user me-2"></i>Informações do Solicitante
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.nome_solicitante.id_for_label }}" class="form-label">
+                                    {{ form.nome_solicitante.label }} *
+                                </label>
+                                {{ form.nome_solicitante }}
+                                {% if form.nome_solicitante.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.nome_solicitante.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.telefone.id_for_label }}" class="form-label">
+                                    {{ form.telefone.label }} *
+                                </label>
+                                {{ form.telefone }}
+                                {% if form.telefone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.telefone.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    {{ form.email.label }}
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.email.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Observações -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-sticky-note me-2"></i>Observações
+                                </h6>
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.observacoes.id_for_label }}" class="form-label">
+                                    {{ form.observacoes.label }}
+                                </label>
+                                {{ form.observacoes }}
+                                {% if form.observacoes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.observacoes.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Informações adicionais, nome do falecido (para missa de 7º dia), etc.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Botões -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <a href="{% url 'celebracao_list' %}" class="btn btn-secondary me-2">
+                                    <i class="fas fa-times me-1"></i>Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-1"></i>{{ action }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para telefone
+    document.getElementById('telefone').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/[^0-9]/g, '');
+        if (value.length <= 11) {
+            if (value.length >= 10) {
+                value = value.replace(/(\d{2})(\d{4,5})(\d{4})/, '($1) $2-$3');
+            }
+            e.target.value = value;
+        }
+    });
+    
+    // Define data mínima como hoje
+    const hoje = new Date().toISOString().split('T')[0];
+    document.getElementById('data_celebracao').min = hoje;
+    
+    // Define horário padrão como 19:00 se não estiver editando
+    {% if not celebracao %}
+    document.getElementById('horario').value = '19:00';
+    {% endif %}
+});
+</script>
+{% endblock %} 

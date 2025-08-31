@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Aniversariantes do Mês - {{ nome_mes }}{% endblock %}
+
+{% block content %}
+{% if acesso_negado %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-lock fa-4x text-warning mb-4"></i>
+                    <h2 class="mb-3 text-warning">Acesso Restrito</h2>
+                    <p class="lead">Por favor, faça seu login para ter acesso a esta funcionalidade.</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Fazer Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="container-fluid p-0">
+    <!-- Hero Section -->
+    <div class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 50%, #ffd93d 100%);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-birthday-cake me-3"></i>
+                        Aniversariantes do Mês
+                    </h1>
+                    <p class="lead mb-4">Celebrando a vida dos nossos irmãos em {{ nome_mes }}</p>
+                    <div class="hero-decoration">
+                        <i class="fas fa-gift text-white-50" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Voltar à Página Inicial
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros e Estatísticas -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Filtros -->
+                <div class="card shadow-lg border-0 mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                            <i class="fas fa-filter me-2"></i>
+                            Filtrar Aniversariantes
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="GET" action="{% url 'aniversariantes_mes_publico' %}" class="row">
+                            <!-- Filtro de Tipo -->
+                            <div class="col-md-4 mb-3">
+                                <label for="filtro" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-check me-2 text-warning"></i>
+                                    Período
+                                </label>
+                                <select class="form-select form-select-lg" id="filtro" name="filtro">
+                                    <option value="dia" {% if filtro_tipo == 'dia' %}selected{% endif %}>
+                                        <i class="fas fa-calendar-day"></i> Dia Atual
+                                    </option>
+                                    <option value="semana" {% if filtro_tipo == 'semana' %}selected{% endif %}>
+                                        <i class="fas fa-calendar-week"></i> Próxima Semana
+                                    </option>
+                                    <option value="mes" {% if filtro_tipo == 'mes' %}selected{% endif %}>
+                                        <i class="fas fa-calendar-alt"></i> Mês Inteiro
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <!-- Mês (apenas para filtro mensal) -->
+                            <div class="col-md-4 mb-3" id="mes-container" {% if filtro_tipo != 'mes' %}style="display: none;"{% endif %}>
+                                <label for="mes" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt me-2 text-warning"></i>
+                                    Mês
+                                </label>
+                                <select class="form-select form-select-lg" id="mes" name="mes">
+                                    {% for num, nome in meses_disponiveis.items %}
+                                        <option value="{{ num }}" {% if num == mes_atual %}selected{% endif %}>
+                                            {{ nome }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Ano (apenas para filtro mensal) -->
+                            <div class="col-md-4 mb-3" id="ano-container" {% if filtro_tipo != 'mes' %}style="display: none;"{% endif %}>
+                                <label for="ano" class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2 text-warning"></i>
+                                    Ano
+                                </label>
+                                <select class="form-select form-select-lg" id="ano" name="ano">
+                                    <option value="2024" {% if 2024 == ano_atual %}selected{% endif %}>2024</option>
+                                    <option value="2025" {% if 2025 == ano_atual %}selected{% endif %}>2025</option>
+                                    <option value="2026" {% if 2026 == ano_atual %}selected{% endif %}>2026</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="fas fa-search me-2"></i>
+                                    Filtrar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Estatísticas -->
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-primary text-white text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-users fa-3x mb-3"></i>
+                                <h3 class="card-title">{{ total_aniversariantes }}</h3>
+                                <p class="card-text">Total de Aniversariantes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-success text-white text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-user-check fa-3x mb-3"></i>
+                                <h3 class="card-title">{{ total_membros }}</h3>
+                                <p class="card-text">Membros</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-info text-white text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-hand-holding-heart fa-3x mb-3"></i>
+                                <h3 class="card-title">{{ total_dizimistas }}</h3>
+                                <p class="card-text">Dizimistas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Aniversariantes -->
+                {% if tem_aniversariantes %}
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);">
+                            <h4 class="mb-0">
+                                <i class="fas fa-birthday-cake me-2"></i>
+                                {{ filtro_descricao }}
+                                {% if filtro_tipo == 'mes' %} de {{ nome_mes }}{% endif %}
+                            </h4>
+                        </div>
+                        <div class="card-body p-0">
+                            {% for dia, aniversariantes in aniversariantes_por_dia.items %}
+                                <div class="aniversariantes-dia">
+                                    <div class="dia-header">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-calendar-day me-2 text-primary"></i>
+                                            Dia {{ dia }}
+                                        </h5>
+                                    </div>
+                                    <div class="row p-3">
+                                        {% for pessoa in aniversariantes %}
+                                            <div class="col-lg-6 col-md-12 mb-3">
+                                                <div class="card h-100 border-0 shadow-sm">
+                                                    <div class="card-body text-center">
+                                                        <div class="mb-3">
+                                                            <img src="{{ pessoa.foto }}" 
+                                                                 class="rounded-circle mx-auto d-block" 
+                                                                 width="80" height="80" 
+                                                                 alt="Foto de {{ pessoa.nome }}"
+                                                                 style="object-fit: cover; border: 3px solid #ff6b6b;">
+                                                        </div>
+                                                        <h5 class="card-title text-primary">{{ pessoa.nome }}</h5>
+                                                        <p class="card-text">
+                                                            <i class="fas fa-birthday-cake me-2 text-warning"></i>
+                                                            <strong>{{ pessoa.idade }} anos</strong>
+                                                        </p>
+                                                        <div class="badge-container mb-2">
+                                                            {% if pessoa.tipo == 'Membro' %}
+                                                                <span class="badge bg-success me-1">
+                                                                    <i class="fas fa-user-check me-1"></i>Membro
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="badge bg-info me-1">
+                                                                    <i class="fas fa-hand-holding-heart me-1"></i>Dizimista
+                                                                </span>
+                                                            {% endif %}
+                                                            <span class="badge bg-warning">
+                                                                <i class="fas fa-phone me-1"></i>{{ pessoa.telefone }}
+                                                            </span>
+                                                        </div>
+                                                        <p class="card-text text-muted">
+                                                            <small>
+                                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                                {{ pessoa.data_nascimento|date:"d/m/Y" }}
+                                                            </small>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% if not forloop.last %}
+                                    <hr class="my-0">
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Mensagem quando não há aniversariantes -->
+                    <div class="card shadow-lg border-0">
+                        <div class="card-body text-center py-5">
+                            <i class="fas fa-calendar-times fa-5x text-muted mb-4"></i>
+                            <h3 class="text-muted">Nenhum aniversariante encontrado</h3>
+                            <p class="text-muted">Não há aniversariantes registrados para {{ nome_mes }}.</p>
+                            <a href="{% url 'aniversariantes_mes_publico' %}" class="btn btn-primary">
+                                <i class="fas fa-calendar-alt me-2"></i>
+                                Ver Outro Mês
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('{% static "img/catedral.jpg" %}') center/cover;
+    opacity: 0.2;
+    z-index: -1;
+}
+
+.hero-decoration {
+    margin-top: 2rem;
+    opacity: 0.8;
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 15px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.aniversariantes-dia {
+    border-bottom: 1px solid #e9ecef;
+}
+
+.aniversariantes-dia:last-child {
+    border-bottom: none;
+}
+
+.dia-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.dia-header h5 {
+    color: #495057;
+    font-weight: 600;
+}
+
+.badge-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.badge {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #ffa500;
+    box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25);
+}
+
+.btn {
+    border-radius: 10px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .badge-container {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+
+<script>
+// JavaScript para controlar filtros
+document.addEventListener('DOMContentLoaded', function() {
+    const filtroSelect = document.getElementById('filtro');
+    const mesContainer = document.getElementById('mes-container');
+    const anoContainer = document.getElementById('ano-container');
+    
+    function toggleCampos() {
+        const filtroTipo = filtroSelect.value;
+        
+        if (filtroTipo === 'mes') {
+            mesContainer.style.display = 'block';
+            anoContainer.style.display = 'block';
+        } else {
+            mesContainer.style.display = 'none';
+            anoContainer.style.display = 'none';
+        }
+    }
+    
+    filtroSelect.addEventListener('change', toggleCampos);
+    toggleCampos(); // Executar na carga inicial
+});
+</script>
+{% endblock %} 

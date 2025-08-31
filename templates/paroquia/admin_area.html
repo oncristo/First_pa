@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Área do Administrador{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header da área administrativa -->
+    <div class="row bg-primary text-white py-3">
+        <div class="col-md-6">
+            <h2><i class="fas fa-cogs me-2"></i>Área do Administrador</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <h4>Olá, {{ user.username }} bom trabalho!</h4>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <div class="row mt-4">
+        <!-- CADASTROS -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-database me-2"></i>CADASTROS</h4>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'diocese_detail' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-church me-3 text-primary"></i>
+                            <span class="fw-bold">Diocese</span>
+                        </a>
+                        <a href="{% url 'paroquia_detail_view' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-church me-3 text-success"></i>
+                            <span class="fw-bold">Paróquia</span>
+                        </a>
+                        <a href="{% url 'grupos_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-users me-3 text-info"></i>
+                            <span class="fw-bold">Grupos Litúrgicos</span>
+                        </a>
+                        <a href="{% url 'funcoes_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-user-tag me-3 text-warning"></i>
+                            <span class="fw-bold">Funções</span>
+                        </a>
+                        <a href="{% url 'celebrantes_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-cross me-3 text-primary"></i>
+                            <span class="fw-bold">Celebrantes</span>
+                        </a>
+                        <a href="{% url 'membros_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-users me-3 text-danger"></i>
+                            <span class="fw-bold">Membros</span>
+                        </a>
+                        <a href="{% url 'dizimistas_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-hands-helping me-3 text-info"></i>
+                            <span class="fw-bold">Dizimistas</span>
+                        </a>
+                        <a href="{% url 'aviso_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-bullhorn me-3 text-danger"></i>
+                            <span class="fw-bold">Cadastro de Avisos</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LANÇAMENTOS -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>LANÇAMENTOS</h4>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'celebracao_dashboard' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fab fa-whatsapp me-3 text-success"></i>
+                            <span class="fw-bold">Celebrações Agendadas via WhatsApp</span>
+                        </a>
+                        <a href="{% url 'cad_plano_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-calendar-check me-3 text-warning"></i>
+                            <span class="fw-bold">Planos de Ação</span>
+                        </a>
+                        <a href="{% url 'agenda_mensal_missas' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-calendar-alt me-3 text-success"></i>
+                            <span class="fw-bold">Agenda Mensal de Missas</span>
+                        </a>
+                        <a href="{% url 'escala_mensal_celebracao' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-calendar-week me-3 text-primary"></i>
+                            <span class="fw-bold">Escala Mensal de Celebrações</span>
+                        </a>
+                        <a href="{% url 'eventos_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-calendar-plus me-3 text-warning"></i>
+                            <span class="fw-bold">Lançar Eventos</span>
+                        </a>
+                        <a href="{% url 'mural_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-images me-3 text-primary"></i>
+                            <span class="fw-bold">Mural da Paróquia</span>
+                        </a>
+                        <a href="{% url 'paroquia:banners_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-ad me-3 text-warning"></i>
+                            <span class="fw-bold">Banners de Patrocinadores</span>
+                        </a>
+                        <a href="{% url 'whatsapp_enviar_mensagem' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fab fa-whatsapp me-3 text-success"></i>
+                            <span class="fw-bold">Enviar Mensagens via WhatsApp</span>
+                        </a>
+                        <a href="{% url 'gestao_doacoes_dashboard' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-hand-holding-usd me-3 text-success"></i>
+                            <span class="fw-bold">Gestão de Dízimos</span>
+                        </a>
+                        <a href="{% url 'admin_pedidos_oracao_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-pray me-3 text-primary"></i>
+                            <span class="fw-bold">Pedidos de Orações</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0"><i class="fas fa-cog me-2"></i>CONFIGURAÇÕES</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <a href="{% url 'configuracao_visual' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-palette me-3 text-primary"></i>
+                                <span class="fw-bold">Configurações Visuais</span>
+                                <small class="text-muted ms-auto">Fotos da igreja, brasão, padroeiro</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'paroquia_editar_horarios' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-clock me-3 text-success"></i>
+                                <span class="fw-bold">Horários de Celebrações</span>
+                                <small class="text-muted ms-auto">Configurar horários fixos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-bell me-3 text-warning"></i>
+                                <span class="fw-bold">Configurações de Notificações</span>
+                                <small class="text-muted ms-auto">WhatsApp, e-mail</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>RELATÓRIOS</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="{% url 'relatorio_dizimos' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-chart-pie me-3 text-primary"></i>
+                                <span class="fw-bold">Relatórios de Dízimos</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'relatorio_escala_mensal' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-calendar-week me-3 text-success"></i>
+                                <span class="fw-bold">Escala Mensal de Missa</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'relatorio_aniversariantes' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-birthday-cake me-3 text-warning"></i>
+                                <span class="fw-bold">Aniversariantes</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'relatorio_pedidos_oracao' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-pray me-3 text-primary"></i>
+                                <span class="fw-bold">Relatório Pedidos Orações</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'relatorio_escala_missas' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <i class="fas fa-calendar-check me-3 text-info"></i>
+                                <span class="fw-bold">Escala de Missas e Celebrações</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'home' %}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Voltar Início
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

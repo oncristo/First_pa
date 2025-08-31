@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if pedido %}Editar Pedido de Oração{% else %}Novo Pedido de Oração{% endif %} - {{ paroquia.nome_paroquia|default:"Paróquia" }}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabeçalho -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-pray text-primary me-2"></i>
+                        {% if pedido %}Editar Pedido de Oração{% else %}Novo Pedido de Oração{% endif %}
+                    </h2>
+                    <p class="text-muted mb-0">
+                        {% if pedido %}
+                            Atualize as informações do seu pedido de oração
+                        {% else %}
+                            Faça seu pedido de oração, agradecimento ou louvor
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'pedidos_oracao_publico_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar à Lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        {% if pedido %}Editar Pedido{% else %}Novo Pedido{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Nome do Solicitante -->
+                        <div class="mb-3">
+                            <label for="{{ form.nome_solicitante.id_for_label }}" class="form-label">
+                                <i class="fas fa-user me-1"></i>{{ form.nome_solicitante.label }}
+                            </label>
+                            {{ form.nome_solicitante }}
+                            {% if form.nome_solicitante.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.nome_solicitante.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Telefone -->
+                        <div class="mb-3">
+                            <label for="{{ form.telefone_pedinte.id_for_label }}" class="form-label">
+                                <i class="fas fa-phone me-1"></i>{{ form.telefone_pedinte.label }}
+                            </label>
+                            {{ form.telefone_pedinte }}
+                            {% if form.telefone_pedinte.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.telefone_pedinte.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Data do Pedido -->
+                        <div class="mb-3">
+                            <label for="{{ form.data_pedido.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar me-1"></i>{{ form.data_pedido.label }}
+                            </label>
+                            {{ form.data_pedido }}
+                            {% if form.data_pedido.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.data_pedido.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Tipo de Oração -->
+                        <div class="mb-3">
+                            <label for="{{ form.tipo_oracao.id_for_label }}" class="form-label">
+                                <i class="fas fa-heart me-1"></i>{{ form.tipo_oracao.label }}
+                            </label>
+                            {{ form.tipo_oracao }}
+                            {% if form.tipo_oracao.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.tipo_oracao.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Ex: Agradecimento, Pedido pela saúde, Louvor, Missa de 7º dia, etc.
+                            </div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>{{ form.descricao.label }}
+                            </label>
+                            {{ form.descricao }}
+                            {% if form.descricao.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.descricao.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status (apenas para edição) -->
+                        {% if pedido %}
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                <i class="fas fa-info-circle me-1"></i>{{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.status.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Botões -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'pedidos_oracao_publico_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                {% if pedido %}Atualizar Pedido{% else %}Salvar Pedido{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Informações Importantes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Seus pedidos de oração serão processados pela equipe da paróquia</li>
+                        <li>Você receberá atualizações sobre o status do seu pedido</li>
+                        <li>Pedidos com status "Agendado" ou "Realizado" não podem ser editados</li>
+                        <li>Mantenha seus dados de contato atualizados para receber notificações</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Máscara para telefone
+document.addEventListener('DOMContentLoaded', function() {
+    const telefoneInput = document.getElementById('{{ form.telefone_pedinte.id_for_label }}');
+    if (telefoneInput) {
+        telefoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                e.target.value = value;
+            }
+        });
+    }
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Doações PIX - {{ paroquia.nome_paroquia }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>
+                        Doações PIX
+                    </h3>
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="text-success mb-4">
+                        <i class="fas fa-hand-holding-heart me-2"></i>
+                        Faça sua doação para {{ paroquia.nome_paroquia }}
+                    </h5>
+                    
+                    <!-- QR Code -->
+                    <div class="qr-code-container mb-4">
+                        <img src="data:image/png;base64,{{ qr_code }}" 
+                             alt="QR Code PIX" 
+                             class="img-fluid border rounded shadow-sm"
+                             style="max-width: 300px;">
+                    </div>
+                    
+                    <!-- Informações PIX -->
+                    <div class="pix-info mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Chave PIX:</strong>
+                                    <p class="text-primary">{{ paroquia.pix_chave }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Tipo:</strong>
+                                    <p class="text-info">{{ paroquia.get_pix_tipo_display }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if paroquia.pix_beneficiario %}
+                        <div class="info-item mt-3">
+                            <strong>Beneficiário:</strong>
+                            <p class="text-success">{{ paroquia.pix_beneficiario }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Cidade:</strong>
+                                    <p>{{ paroquia.pix_cidade|default:paroquia.cidade }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>UF:</strong>
+                                    <p>{{ paroquia.pix_uf|default:paroquia.uf }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Instruções -->
+                    <div class="instructions bg-light p-4 rounded">
+                        <h6 class="text-dark mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Como fazer a doação:
+                        </h6>
+                        <ol class="text-start">
+                            <li>Abra o app do seu banco</li>
+                            <li>Escolha a opção "PIX"</li>
+                            <li>Escaneie o QR Code acima ou digite a chave PIX</li>
+                            <li>Digite o valor da sua doação</li>
+                            <li>Confirme a transação</li>
+                        </ol>
+                    </div>
+                    
+                    <!-- Botões de ação -->
+                    <div class="action-buttons mt-4">
+                        <button class="btn btn-success btn-lg me-3" onclick="copiarChavePix()">
+                            <i class="fas fa-copy me-2"></i>
+                            Copiar Chave PIX
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Voltar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal fade" id="copiarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-check me-2"></i>
+                    Chave PIX Copiada!
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>A chave PIX foi copiada para a área de transferência.</p>
+                <p class="text-muted small">Cole no app do seu banco para fazer a doação.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.qr-code-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.info-item {
+    margin-bottom: 15px;
+}
+
+.info-item strong {
+    color: #495057;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-item p {
+    margin: 5px 0 0 0;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.instructions {
+    border-left: 4px solid #28a745;
+}
+
+.instructions ol {
+    margin-bottom: 0;
+}
+
+.instructions li {
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.action-buttons {
+    border-top: 1px solid #dee2e6;
+    padding-top: 20px;
+}
+</style>
+
+<script>
+function copiarChavePix() {
+    const chavePix = "{{ paroquia.pix_chave }}";
+    
+    // Copiar para área de transferência
+    navigator.clipboard.writeText(chavePix).then(function() {
+        // Mostrar modal de confirmação
+        const modal = new bootstrap.Modal(document.getElementById('copiarModal'));
+        modal.show();
+    }).catch(function(err) {
+        console.error('Erro ao copiar: ', err);
+        alert('Erro ao copiar a chave PIX. Tente copiar manualmente: ' + chavePix);
+    });
+}
+
+// Adicionar evento para copiar com Ctrl+C no QR Code
+document.addEventListener('DOMContentLoaded', function() {
+    const qrCode = document.querySelector('.qr-code-container img');
+    if (qrCode) {
+        qrCode.addEventListener('click', function() {
+            const chavePix = "{{ paroquia.pix_chave }}";
+            navigator.clipboard.writeText(chavePix);
+            
+            // Feedback visual
+            this.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 200);
+        });
+        
+        qrCode.style.cursor = 'pointer';
+        qrCode.title = 'Clique para copiar a chave PIX';
+    }
+});
+</script>
+{% endblock %} 

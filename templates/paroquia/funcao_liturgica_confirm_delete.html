@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Função Litúrgica{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<style>
+    .delete-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .warning-icon {
+        font-size: 4rem;
+        color: #dc3545;
+        margin-bottom: 20px;
+    }
+    
+    .info-card {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        margin: 20px 0;
+        text-align: left;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="delete-container">
+        <div class="warning-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <h3 class="text-danger mb-3">Confirmar Exclusão</h3>
+        
+        <p class="lead mb-4">
+            Tem certeza que deseja excluir a função litúrgica <strong>"{{ funcao.funcao }}"</strong>?
+        </p>
+        
+        <div class="info-card">
+            <h5><i class="fas fa-info-circle me-2"></i>Detalhes da Função</h5>
+            <p class="mb-1"><strong>Função:</strong> {{ funcao.funcao }}</p>
+            <p class="mb-1"><strong>Membro:</strong> 
+                {% if funcao.membro %}
+                    {{ funcao.membro.nome_completo }}
+                {% else %}
+                    <span class="text-muted">Não definido</span>
+                {% endif %}
+            </p>
+            <p class="mb-1"><strong>Ordem:</strong> {{ funcao.ordem }}</p>
+            <p class="mb-0"><strong>Missa:</strong> {{ funcao.missa.data|date:"d/m/Y" }} às {{ funcao.missa.horario|time:"H:i" }}</p>
+        </div>
+        
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Atenção:</strong> Esta ação não pode ser desfeita.
+        </div>
+        
+        <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg me-3">
+                <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+            </button>
+        </form>
+        
+        <a href="{% url 'agenda_mensal_visualizar' mes=missa.data.month ano=missa.data.year %}" 
+           class="btn btn-secondary btn-lg">
+            <i class="fas fa-times me-2"></i>Cancelar
+        </a>
+    </div>
+</div>
+{% endblock %} 

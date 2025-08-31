@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<style>
+    .agenda-table {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .agenda-table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        text-align: center;
+        padding: 15px 10px;
+        border: none;
+    }
+    
+    .agenda-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+    
+    .agenda-table tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .dia-semana {
+        font-weight: 600;
+        color: #495057;
+        min-width: 120px;
+    }
+    
+    .horario {
+        font-weight: 600;
+        color: #28a745;
+        text-align: center;
+        min-width: 80px;
+    }
+    
+    .funcao {
+        min-width: 150px;
+    }
+    
+    .membro {
+        min-width: 200px;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .mes-ano-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        font-size: 1.2em;
+        font-weight: 600;
+    }
+    
+    .funcao-row {
+        border-left: 3px solid #667eea;
+    }
+    
+    .funcao-row:first-child {
+        border-top: 2px solid #dee2e6;
+    }
+    
+    .funcao-row:last-child {
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .btn-add-funcao {
+        padding: 2px 8px;
+        font-size: 12px;
+        border-radius: 4px;
+    }
+    
+    .btn-remove-funcao {
+        padding: 2px 6px;
+        font-size: 10px;
+        border-radius: 3px;
+        color: #dc3545;
+        background: none;
+        border: 1px solid #dc3545;
+    }
+    
+    .btn-remove-funcao:hover {
+        background: #dc3545;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="header-actions">
+        <div class="mes-ano-info">
+            <i class="fas fa-calendar-alt me-2"></i>
+            Agenda de Missas - {{ mes_nome }}/{{ ano }}
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'agenda_mensal_missas' %}" class="btn btn-primary">
+                <i class="fas fa-calendar-plus me-2"></i>Novo Mês
+            </a>
+            <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+    
+    {% if dias_missas %}
+        <div class="agenda-table">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Dia</th>
+                        <th>Dia da Semana</th>
+                        <th>Horário</th>
+                        <th>Função</th>
+                        <th>Membro</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dia, missas in dias_missas.items %}
+                        {% for missa in missas %}
+                            {% for funcao in missa.funcaoliturgica_set.all %}
+                                <tr class="funcao-row">
+                                    <td class="text-center fw-bold">{{ dia }}</td>
+                                    <td class="dia-semana">{{ missa.dia_semana }}</td>
+                                    <td class="horario">{{ missa.horario|time:"H:i" }}</td>
+                                    <td class="funcao">{{ funcao.funcao }}</td>
+                                    <td class="membro">
+                                        {% if funcao.membro %}
+                                            {{ funcao.membro.nome_completo }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'funcao_liturgica_editar' funcao.id %}" class="btn btn-sm btn-outline-primary btn-add-funcao">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'funcao_liturgica_excluir' funcao.id %}" class="btn btn-remove-funcao">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            
+                            <!-- Botão para adicionar mais funções -->
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <a href="{% url 'funcao_liturgica_adicionar' missa.id %}" class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-plus me-1"></i>Adicionar Função
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-3 text-muted text-center">
+            <small>
+                <i class="fas fa-info-circle me-1"></i>
+                Funções básicas criadas automaticamente. Domingo inclui Segunda Leitura. Clique em "Adicionar" para incluir funções extras.
+            </small>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">Nenhuma missa encontrada</h4>
+            <p class="text-muted">Não há missas cadastradas para {{ mes_nome }}/{{ ano }}.</p>
+            <a href="{% url 'agenda_mensal_missas' %}" class="btn btn-primary">
+                <i class="fas fa-calendar-plus me-2"></i>Gerar Agenda
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão</h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-trash fa-3x text-danger mb-3"></i>
+                    <h5>Tem certeza que deseja excluir esta doação/dízimo?</h5>
+                    
+                    <div class="alert alert-info mt-3">
+                        <strong>Dizimista:</strong> {{ doacao.dizimista.nome }}<br>
+                        <strong>Tipo:</strong> {{ doacao.get_tipo_display }}<br>
+                        <strong>Valor:</strong> R$ {{ doacao.valor|floatformat:2 }}<br>
+                        <strong>Vencimento:</strong> {{ doacao.data_vencimento|date:"d/m/Y" }}<br>
+                        <strong>Status:</strong> {{ doacao.get_status_display }}
+                    </div>
+                    
+                    <p class="text-muted">Esta ação não pode ser desfeita.</p>
+                    
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+                        </button>
+                        <a href="{% url 'gestao_doacoes_list' %}" class="btn btn-secondary btn-lg ms-2">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

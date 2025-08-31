@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-day"></i> {{ title }}</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    {% if missa %}
+                        <a href="{% url 'missas_detail_dia' missa.data.year missa.data.month missa.data.day %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-calendar-day"></i> Voltar ao Dia
+                        </a>
+                    {% elif data %}
+                        <a href="{% url 'missas_detail_dia' data.year data.month data.day %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-calendar-day"></i> Voltar ao Dia
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'missas_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-edit"></i> Dados da Missa</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.data.id_for_label }}" class="form-label">
+                                                {{ form.data.label }} *
+                                            </label>
+                                            {{ form.data }}
+                                            {% if form.data.errors %}
+                                                <div class="text-danger">{{ form.data.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.horario.id_for_label }}" class="form-label">
+                                                {{ form.horario.label }} *
+                                            </label>
+                                            {{ form.horario }}
+                                            {% if form.horario.errors %}
+                                                <div class="text-danger">{{ form.horario.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                                        {{ form.descricao.label }}
+                                    </label>
+                                    {{ form.descricao }}
+                                    {% if form.descricao.errors %}
+                                        <div class="text-danger">{{ form.descricao.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.celebrante.id_for_label }}" class="form-label">
+                                        {{ form.celebrante.label }}
+                                    </label>
+                                    {{ form.celebrante }}
+                                    {% if form.celebrante.errors %}
+                                        <div class="text-danger">{{ form.celebrante.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        {{ form.ativo }}
+                                        <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                            {{ form.ativo.label }}
+                                        </label>
+                                    </div>
+                                    {% if form.ativo.errors %}
+                                        <div class="text-danger">{{ form.ativo.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Botões de ação -->
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if missa %}
+                                        <a href="{% url 'missas_detail_dia' missa.data.year missa.data.month missa.data.day %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Voltar
+                                        </a>
+                                    {% elif data %}
+                                        <a href="{% url 'missas_detail_dia' data.year data.month data.day %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Voltar
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'missas_list' %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Voltar
+                                        </a>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> {{ action }}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

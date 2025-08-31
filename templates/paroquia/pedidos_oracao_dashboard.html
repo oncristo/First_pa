@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if is_admin %}
+        Dashboard - Pedidos de Orações (Admin)
+    {% else %}
+        Dashboard - Meus Pedidos de Orações
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    {% if is_admin %}
+                        <i class="fas fa-chart-bar text-primary"></i> Dashboard - Pedidos de Orações (Admin)
+                    {% else %}
+                        <i class="fas fa-chart-bar text-primary"></i> Dashboard - Meus Pedidos de Orações
+                    {% endif %}
+                </h2>
+                <div>
+                    {% if not is_admin %}
+                        <a href="{% url 'pedidos_oracao_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Novo Pedido
+                        </a>
+                    {% endif %}
+                    <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_list' %}{% else %}{% url 'pedidos_oracao_list' %}{% endif %}" class="btn btn-info">
+                        <i class="fas fa-list"></i> Ver Lista
+                    </a>
+                </div>
+            </div>
+
+            <!-- Estatísticas Principais -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-praying-hands fa-2x mb-2"></i>
+                            <h3>{{ total_pedidos }}</h3>
+                            <h6>Total de Pedidos</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <h3>{{ pedidos_pendentes }}</h3>
+                            <h6>Pendentes</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-2x mb-2"></i>
+                            <h3>{{ pedidos_realizados }}</h3>
+                            <h6>Realizados</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-percentage fa-2x mb-2"></i>
+                            <h3>
+                                {% if total_pedidos > 0 %}
+                                    {{ pedidos_realizados|floatformat:0 }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </h3>
+                            <h6>Taxa de Realização</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Pedidos Recentes -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-history text-primary"></i> Pedidos Recentes
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if pedidos_recentes %}
+                                <div class="list-group list-group-flush">
+                                    {% for pedido in pedidos_recentes %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-1">{{ pedido.nome_solicitante }}</h6>
+                                                <small class="text-muted">{{ pedido.tipo_oracao }}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="badge bg-{{ pedido.get_status_class }}">
+                                                    {{ pedido.get_status_display }}
+                                                </span>
+                                                <br>
+                                                <small class="text-muted">{{ pedido.data_pedido|date:"d/m/Y" }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="text-center mt-3">
+                                    <a href="{% if is_admin %}{% url 'admin_pedidos_oracao_list' %}{% else %}{% url 'pedidos_oracao_list' %}{% endif %}" class="btn btn-outline-primary btn-sm">
+                                        Ver Todos
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted">Nenhum pedido recente</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tipos Mais Comuns -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-pie text-primary"></i> Tipos de Oração Mais Comuns
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if tipos_mais_comuns %}
+                                <div class="list-group list-group-flush">
+                                    {% for tipo in tipos_mais_comuns %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-1">{{ tipo.tipo_oracao }}</h6>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-primary">{{ tipo.count }} pedidos</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted">Nenhum tipo registrado</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Pedidos por Mês -->
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line text-primary"></i> Pedidos por Mês
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="pedidosChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if is_admin and usuarios_mais_ativos %}
+            <!-- Usuários Mais Ativos (apenas admin) -->
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-users text-primary"></i> Usuários Mais Ativos
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Usuário</th>
+                                            <th>Total de Pedidos</th>
+                                            <th>Último Pedido</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for usuario in usuarios_mais_ativos %}
+                                        <tr>
+                                            <td>{{ usuario.usuario__username }}</td>
+                                            <td>
+                                                <span class="badge bg-primary">{{ usuario.count }}</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">N/A</small>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('pedidosChart').getContext('2d');
+    
+    const data = {
+        labels: {{ meses_atras|safe }},
+        datasets: [{
+            label: 'Pedidos de Oração',
+            data: {{ pedidos_por_mes|safe }},
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 2,
+            tension: 0.1
+        }]
+    };
+    
+    const config = {
+        type: 'line',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            }
+        }
+    };
+    
+    new Chart(ctx, config);
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detalhes da Celebração{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row bg-success text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fab fa-whatsapp me-2"></i>Detalhes da Celebração</h2>
+            <p class="mb-0">{{ celebracao.tipo_celebracao }} - {{ celebracao.nome_solicitante }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'celebracao_update' celebracao.pk %}" class="btn btn-light me-2">
+                <i class="fas fa-edit me-1"></i>Editar
+            </a>
+            <a href="{% url 'celebracao_list' %}" class="btn btn-outline-light me-2">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+            <a href="{% url 'admin_area' %}" class="btn btn-outline-light">
+                <i class="fas fa-home me-1"></i>Sair
+            </a>
+        </div>
+    </div>
+
+    <!-- Informações da Celebração -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-church me-2"></i>Informações da Celebração</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-tag me-2"></i>Tipo de Celebração:</strong>
+                            <p class="mb-0">{{ celebracao.get_tipo_celebracao_display }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-calendar me-2"></i>Data:</strong>
+                            <p class="mb-0">{{ celebracao.data_celebracao|date:"d/m/Y" }} ({{ celebracao.data_celebracao|date:"l" }})</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-clock me-2"></i>Horário:</strong>
+                            <p class="mb-0">{{ celebracao.horario|time:"H:i" }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-map-marker-alt me-2"></i>Local:</strong>
+                            <p class="mb-0">{{ celebracao.local }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-users me-2"></i>Participantes:</strong>
+                            <p class="mb-0">{{ celebracao.participantes|default:"Não informado" }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-info-circle me-2"></i>Status:</strong>
+                            <p class="mb-0">
+                                <span class="badge bg-{{ celebracao.get_status_class }}">
+                                    {{ celebracao.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                        
+                        {% if celebracao.observacoes %}
+                        <div class="col-12 mb-3">
+                            <strong><i class="fas fa-sticky-note me-2"></i>Observações:</strong>
+                            <p class="mb-0">{{ celebracao.observacoes|linebreaks }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informações do Solicitante -->
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-user me-2"></i>Solicitante</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong><i class="fas fa-user me-2"></i>Nome:</strong>
+                        <p class="mb-0">{{ celebracao.nome_solicitante }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-phone me-2"></i>Telefone:</strong>
+                        <p class="mb-0">
+                            <a href="tel:{{ celebracao.telefone }}" class="text-decoration-none">
+                                {{ celebracao.telefone }}
+                            </a>
+                        </p>
+                    </div>
+                    
+                    {% if celebracao.email %}
+                    <div class="mb-3">
+                        <strong><i class="fas fa-envelope me-2"></i>E-mail:</strong>
+                        <p class="mb-0">
+                            <a href="mailto:{{ celebracao.email }}" class="text-decoration-none">
+                                {{ celebracao.email }}
+                            </a>
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Informações Adicionais -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5><i class="fas fa-info-circle me-2"></i>Informações Adicionais</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong><i class="fas fa-calendar-plus me-2"></i>Data de Cadastro:</strong>
+                        <p class="mb-0">{{ celebracao.data_cadastro|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-calendar-check me-2"></i>Última Atualização:</strong>
+                        <p class="mb-0">{{ celebracao.data_atualizacao|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    
+                    {% if celebracao.is_futura %}
+                    <div class="mb-3">
+                        <strong><i class="fas fa-hourglass-half me-2"></i>Dias Restantes:</strong>
+                        <p class="mb-0">{{ celebracao.get_dias_restantes }} dias</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ações -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'celebracao_update' celebracao.pk %}" class="btn btn-warning me-2">
+                <i class="fas fa-edit me-1"></i>Editar Celebração
+            </a>
+            <a href="{% url 'celebracao_delete' celebracao.pk %}" class="btn btn-danger me-2">
+                <i class="fas fa-trash me-1"></i>Excluir Celebração
+            </a>
+            <a href="{% url 'celebracao_list' %}" class="btn btn-secondary me-2">
+                <i class="fas fa-list me-1"></i>Listar Todas
+            </a>
+            <a href="{% url 'admin_area' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-home me-1"></i>Área Administrativa
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

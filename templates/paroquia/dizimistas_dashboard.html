@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Dizimistas - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>Dashboard de Dizimistas
+                            </h3>
+                            <p class="mb-0">Estatísticas e informações dos dizimistas</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'dizimistas_list' %}" class="btn btn-light me-2">
+                                <i class="fas fa-list me-1"></i>Listar Dizimistas
+                            </a>
+                            <a href="{% url 'dizimistas_create' %}" class="btn btn-outline-light me-2">
+                                <i class="fas fa-plus me-1"></i>Novo Dizimista
+                            </a>
+                            <a href="{% url 'admin_area' %}" class="btn btn-outline-light">
+                                <i class="fas fa-home me-1"></i>Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas Principais -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h2 class="card-title">{{ total_dizimistas }}</h2>
+                    <p class="card-text">Total de Dizimistas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                    <h2 class="card-title">{{ ativos }}</h2>
+                    <p class="card-text">Dizimistas Ativos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-3x mb-3"></i>
+                    <h2 class="card-title">{{ pendentes }}</h2>
+                    <p class="card-text">Dizimistas Pendentes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                    <h2 class="card-title">{{ novos_mes }}</h2>
+                    <p class="card-text">Novos Este Mês</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Distribuição por Sexo -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-venus-mars me-2"></i>Distribuição por Sexo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <i class="fas fa-mars fa-2x text-primary mb-2"></i>
+                                <h4 class="text-primary">{{ masculinos }}</h4>
+                                <p class="text-muted">Masculino</p>
+                                {% if total_dizimistas > 0 %}
+                                <small class="text-muted">
+                                    {{ masculinos|floatformat:1 }}% do total
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <i class="fas fa-venus fa-2x text-danger mb-2"></i>
+                            <h4 class="text-danger">{{ femininos }}</h4>
+                            <p class="text-muted">Feminino</p>
+                            {% if total_dizimistas > 0 %}
+                            <small class="text-muted">
+                                {{ femininos|floatformat:1 }}% do total
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dizimistas por Cidade -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>Dizimistas por Cidade
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if dizimistas_por_cidade %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Cidade</th>
+                                        <th class="text-center">Quantidade</th>
+                                        <th class="text-center">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cidade in dizimistas_por_cidade %}
+                                    <tr>
+                                        <td>{{ cidade.cidade|default:"Não informado" }}</td>
+                                        <td class="text-center">{{ cidade.count }}</td>
+                                        <td class="text-center">
+                                            {% if total_dizimistas > 0 %}
+                                                {{ cidade.count|floatformat:1 }}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Nenhum dado de cidade disponível
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Ações Rápidas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'dizimistas_create' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-user-plus me-2"></i>
+                                <div>Novo Dizimista</div>
+                                <small>Cadastrar novo dizimista</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'dizimistas_list' %}" class="btn btn-success w-100">
+                                <i class="fas fa-list me-2"></i>
+                                <div>Listar Todos</div>
+                                <small>Ver todos os dizimistas</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'dizimistas_list' %}?status=ativo" class="btn btn-info w-100">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <div>Dizimistas Ativos</div>
+                                <small>Ver apenas ativos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'dizimistas_list' %}?status=pendente" class="btn btn-warning w-100">
+                                <i class="fas fa-clock me-2"></i>
+                                <div>Dizimistas Pendentes</div>
+                                <small>Ver apenas pendentes</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informações do Sistema -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Informações do Sistema
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-database fa-2x text-primary mb-2"></i>
+                                <h6>Banco de Dados</h6>
+                                <p class="text-muted">SQLite</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-calendar-alt fa-2x text-success mb-2"></i>
+                                <h6>Última Atualização</h6>
+                                <p class="text-muted">{{ "now"|date:"d/m/Y H:i" }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-users fa-2x text-info mb-2"></i>
+                                <h6>Total de Registros</h6>
+                                <p class="text-muted">{{ total_dizimistas }} dizimistas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Eventos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar text-primary"></i> Dashboard de Eventos</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                    </a>
+                    <a href="{% url 'eventos_list' %}" class="btn btn-info me-2">
+                        <i class="fas fa-list"></i> Lista de Eventos
+                    </a>
+                    <a href="{% url 'eventos_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Novo Evento
+                    </a>
+                </div>
+            </div>
+
+            <!-- Estatísticas Gerais -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">{{ total_eventos }}</h3>
+                            <p class="card-text">Total de Eventos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">{{ eventos_publicos }}</h3>
+                            <p class="card-text">Eventos Públicos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-title text-center">
+                            <h3>{{ eventos_recorrentes }}</h3>
+                            <p class="card-text">Eventos Recorrentes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">{{ hoje|date:"d/m" }}</h3>
+                            <p class="card-text">Data Atual</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Eventos de Hoje -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calendar-day text-warning"></i> Eventos de Hoje
+                                <span class="badge bg-warning text-dark ms-2">{{ eventos_hoje.count }}</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if eventos_hoje %}
+                                <div class="list-group list-group-flush">
+                                    {% for evento in eventos_hoje %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <i class="{{ evento.get_tipo_icon }}"></i> {{ evento.titulo }}
+                                                </h6>
+                                                <p class="mb-1 text-muted">
+                                                    <i class="fas fa-clock"></i> 
+                                                    {% if evento.hora_inicio %}
+                                                        {{ evento.hora_inicio|time:"H:i" }}
+                                                    {% else %}
+                                                        Horário não definido
+                                                    {% endif %}
+                                                    - {{ evento.local }}
+                                                </p>
+                                                <small class="text-muted">
+                                                    <span class="badge bg-{{ evento.get_status_class }}">
+                                                        {{ evento.get_status_display }}
+                                                    </span>
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <a href="{% url 'eventos_detail' evento.pk %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">Nenhum evento programado para hoje</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximos Eventos -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calendar-week text-success"></i> Próximos Eventos (7 dias)
+                                <span class="badge bg-success ms-2">{{ proximos_eventos.count }}</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if proximos_eventos %}
+                                <div class="list-group list-group-flush">
+                                    {% for evento in proximos_eventos %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <i class="{{ evento.get_tipo_icon }}"></i> {{ evento.titulo }}
+                                                </h6>
+                                                <p class="mb-1 text-muted">
+                                                    <i class="fas fa-calendar"></i> {{ evento.data_inicio|date:"d/m/Y" }}
+                                                    {% if evento.hora_inicio %}
+                                                        às {{ evento.hora_inicio|time:"H:i" }}
+                                                    {% endif %}
+                                                </p>
+                                                <small class="text-muted">
+                                                    {{ evento.local }}
+                                                    <span class="badge bg-{{ evento.get_status_class }} ms-1">
+                                                        {{ evento.get_status_display }}
+                                                    </span>
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <a href="{% url 'eventos_detail' evento.pk %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">Nenhum evento nos próximos 7 dias</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos e Estatísticas -->
+            <div class="row">
+                <!-- Eventos por Tipo -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-pie text-info"></i> Eventos por Tipo
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if eventos_por_tipo %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Tipo</th>
+                                                <th>Quantidade</th>
+                                                <th>%</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for tipo in eventos_por_tipo %}
+                                            <tr>
+                                                <td>
+                                                    <i class="fas fa-circle text-primary"></i> {{ tipo.tipo }}
+                                                </td>
+                                                <td>{{ tipo.total }}</td>
+                                                <td>
+                                                    {% widthratio tipo.total total_eventos 100 %}%
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-chart-bar fa-2x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">Nenhum evento cadastrado</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- Ações Rápidas -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-bolt text-warning"></i> Ações Rápidas
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <a href="{% url 'eventos_create' %}" class="btn btn-success w-100 mb-2">
+                                        <i class="fas fa-plus"></i> Novo Evento
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{% url 'eventos_list' %}" class="btn btn-info w-100 mb-2">
+                                        <i class="fas fa-list"></i> Ver Todos
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{% url 'eventos_publico' %}" class="btn btn-primary w-100 mb-2" target="_blank">
+                                        <i class="fas fa-eye"></i> Ver Público
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{% url 'eventos_calendario_publico' %}" class="btn btn-warning w-100 mb-2" target="_blank">
+                                        <i class="fas fa-calendar-alt"></i> Calendário
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Celebrante - Sistema Paroquial{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-trash"></i> Excluir Celebrante</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'celebrantes_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Confirmação de Exclusão</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-4">
+                                <i class="fas fa-cross fa-3x text-danger mb-3"></i>
+                                <h4>Tem certeza que deseja excluir este celebrante?</h4>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5>Informações do Celebrante:</h5>
+                                    <ul class="list-unstyled">
+                                        <li><strong>Nome:</strong> {{ celebrante.nome_celebrante }}</li>
+                                        <li><strong>Ordenação:</strong> 
+                                            {% if celebrante.ordenacao %}
+                                                {{ celebrante.ordenacao }}
+                                            {% else %}
+                                                <span class="text-muted">Não informado</span>
+                                            {% endif %}
+                                        </li>
+                                        <li><strong>Data de Cadastro:</strong> {{ celebrante.data_cadastro|date:"d/m/Y" }}</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    {% if celebrante.foto %}
+                                        <img src="{{ celebrante.foto.url }}" alt="{{ celebrante.nome_celebrante }}" 
+                                             class="img-thumbnail" style="max-width: 150px;">
+                                    {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center" 
+                                             style="width: 150px; height: 150px; margin: 0 auto;">
+                                            <i class="fas fa-user fa-2x text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Atenção:</strong> Esta ação irá desativar o celebrante. Os dados não serão perdidos, mas o celebrante não aparecerá mais nas listagens ativas.
+                            </div>
+
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="d-flex justify-content-center gap-3">
+                                    <a href="{% url 'celebrantes_detail' celebrante.pk %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash"></i> Confirmar Exclusão
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

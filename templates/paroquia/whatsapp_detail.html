@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Cabeçalho -->
+            <div class="text-center mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{% url 'whatsapp_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar à Lista
+                    </a>
+                    <a href="{% url 'whatsapp_enviar_mensagem' %}" class="btn btn-success">
+                        <i class="fab fa-whatsapp"></i> Nova Mensagem
+                    </a>
+                </div>
+                <h1 class="display-4 text-success">
+                    <i class="fab fa-whatsapp"></i> {{ title }}
+                </h1>
+                <p class="lead text-muted">{{ subtitle }}</p>
+            </div>
+
+            <!-- Informações da Mensagem -->
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- Detalhes da Mensagem -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle"></i> Detalhes da Mensagem
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Destinatário:</strong><br>
+                                        <span class="badge bg-primary">{{ mensagem.get_destinatario_tipo_display }}</span>
+                                        {% if mensagem.grupo %}
+                                            <br><small class="text-muted">{{ mensagem.grupo.nome_grupo }}</small>
+                                        {% endif %}
+                                    </p>
+                                    
+                                    <p><strong>Tipo de Mídia:</strong><br>
+                                        <span class="badge bg-info">{{ mensagem.get_tipo_midia_display }}</span>
+                                    </p>
+                                    
+                                    <p><strong>Status:</strong><br>
+                                        <span class="badge bg-{{ mensagem.get_status_class }} fs-6">
+                                            {{ mensagem.get_status_display }}
+                                        </span>
+                                    </p>
+                                    
+                                    <p><strong>Enviado por:</strong><br>
+                                        {{ mensagem.enviado_por.username }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Data de Envio:</strong><br>
+                                        {{ mensagem.data_envio|date:"d/m/Y H:i:s" }}
+                                    </p>
+                                    
+                                    <p><strong>Última Atualização:</strong><br>
+                                        {{ mensagem.data_atualizacao|date:"d/m/Y H:i:s" }}
+                                    </p>
+                                    
+                                    {% if mensagem.mensagem_id %}
+                                    <p><strong>ID da Mensagem:</strong><br>
+                                        <code>{{ mensagem.mensagem_id }}</code>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conteúdo da Mensagem -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-comment"></i> Conteúdo da Mensagem
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="bg-light p-3 rounded">
+                                <pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">{{ mensagem.texto }}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Erros (se houver) -->
+                    {% if mensagem.erro %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-exclamation-triangle"></i> Erros
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="bg-light p-3 rounded">
+                                <pre style="white-space: pre-wrap; font-family: inherit; margin: 0; color: #dc3545;">{{ mensagem.erro }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <!-- Estatísticas -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar"></i> Estatísticas
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6 mb-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h3 class="text-primary mb-0">{{ mensagem.total_destinatarios }}</h3>
+                                        <small class="text-muted">Total</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h3 class="text-success mb-0">{{ mensagem.enviadas }}</h3>
+                                        <small class="text-muted">Enviadas</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h3 class="text-info mb-0">{{ mensagem.entregues }}</h3>
+                                        <small class="text-muted">Entregues</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h3 class="text-warning mb-0">{{ mensagem.lidas }}</h3>
+                                        <small class="text-muted">Lidas</small>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="bg-light p-3 rounded">
+                                        <h3 class="text-danger mb-0">{{ mensagem.erros }}</h3>
+                                        <small class="text-muted">Erros</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resposta da API -->
+                    {% if mensagem.api_response %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-code"></i> Resposta da API
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="bg-dark text-light p-3 rounded" style="font-size: 0.8em;">
+                                <pre style="white-space: pre-wrap; margin: 0;">{{ mensagem.api_response|pprint }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Ações -->
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="fas fa-tools"></i> Ações
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'whatsapp_enviar_mensagem' %}" class="btn btn-success">
+                                    <i class="fab fa-whatsapp"></i> Enviar Nova Mensagem
+                                </a>
+                                <a href="{% url 'whatsapp_list' %}" class="btn btn-info">
+                                    <i class="fas fa-list"></i> Ver Todas as Mensagens
+                                </a>
+                                <a href="{% url 'admin_area' %}" class="btn btn-secondary">
+                                    <i class="fas fa-home"></i> Área Administrativa
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

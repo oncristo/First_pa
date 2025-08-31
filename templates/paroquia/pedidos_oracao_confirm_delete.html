@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    Confirmar Exclusão
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i> Atenção!
+                        </h5>
+                        <p class="mb-0">
+                            Você está prestes a excluir o pedido de oração abaixo. Esta ação não pode ser desfeita.
+                        </p>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-praying-hands text-primary"></i> Pedido a ser excluído
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Nome do Solicitante:</strong></td>
+                                    <td>{{ pedido.nome_solicitante }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Telefone:</strong></td>
+                                    <td>{{ pedido.telefone_pedinte }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tipo de Oração:</strong></td>
+                                    <td>{{ pedido.tipo_oracao }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data do Pedido:</strong></td>
+                                    <td>{{ pedido.data_pedido|date:"d/m/Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        <span class="badge bg-{{ pedido.get_status_class }}">
+                                            {{ pedido.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% if is_admin %}
+                                <tr>
+                                    <td><strong>Usuário:</strong></td>
+                                    <td>{{ pedido.usuario.username }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                {% if is_admin %}
+                                    <a href="{% url 'admin_pedidos_oracao_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancelar
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'pedidos_oracao_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancelar
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Confirmar Exclusão
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle text-info"></i> Informações
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-exclamation-triangle text-warning"></i> O que acontece:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-times text-danger"></i> O pedido será removido permanentemente</li>
+                                <li><i class="fas fa-times text-danger"></i> Não será possível recuperar os dados</li>
+                                <li><i class="fas fa-times text-danger"></i> O histórico será perdido</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-lightbulb text-info"></i> Alternativas:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Marcar como "Realizado" em vez de excluir</li>
+                                <li><i class="fas fa-check text-success"></i> Editar o pedido se houver erro</li>
+                                <li><i class="fas fa-check text-success"></i> Manter para histórico</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

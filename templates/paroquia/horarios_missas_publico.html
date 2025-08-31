@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Horários de Missas - {{ paroquia.nome_paroquia|default:"Paróquia" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .horarios-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .horarios-header {
+        background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+    }
+    
+    .horarios-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="40" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .horarios-header h1 {
+        position: relative;
+        z-index: 1;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .horarios-header p {
+        position: relative;
+        z-index: 1;
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+    
+    .horarios-content {
+        padding: 2rem;
+    }
+    
+    .dia-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border-left: 5px solid #8B4513;
+    }
+    
+    .dia-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .dia-header {
+        background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .dia-header i {
+        font-size: 1.2rem;
+    }
+    
+    .dia-body {
+        padding: 1.5rem;
+    }
+    
+    .horarios-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+    }
+    
+    .horario-badge {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .horario-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+    
+    .horario-badge i {
+        font-size: 0.8rem;
+    }
+    
+    .sem-horarios {
+        color: #6c757d;
+        font-style: italic;
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+    }
+    
+    .sem-horarios i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.5;
+    }
+    
+    .voltar-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .voltar-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .info-card {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border: 1px solid #90caf9;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .info-card h4 {
+        color: #1976d2;
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-card p {
+        color: #424242;
+        margin-bottom: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .horarios-header h1 {
+            font-size: 2rem;
+        }
+        
+        .horarios-content {
+            padding: 1rem;
+        }
+        
+        .dia-header {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+        
+        .dia-body {
+            padding: 1rem;
+        }
+        
+        .horarios-list {
+            justify-content: center;
+        }
+        
+        .horario-badge {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.8rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .horarios-header {
+            padding: 1.5rem;
+        }
+        
+        .horarios-header h1 {
+            font-size: 1.75rem;
+        }
+        
+        .horarios-header p {
+            font-size: 1rem;
+        }
+        
+        .dia-card {
+            margin-bottom: 1rem;
+        }
+        
+        .horarios-list {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .horario-badge {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="horarios-container">
+                <!-- Header -->
+                <div class="horarios-header">
+                    <h1>
+                        <i class="fas fa-church me-3"></i>
+                        Horários de Missas
+                    </h1>
+                    <p>
+                        {% if paroquia %}
+                            {{ paroquia.nome_paroquia }}
+                        {% else %}
+                            Paróquia
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <!-- Content -->
+                <div class="horarios-content">
+                    {% if not paroquia %}
+                        <div class="info-card">
+                            <h4><i class="fas fa-info-circle me-2"></i>Informação</h4>
+                            <p>Nenhuma paróquia foi configurada ainda. Entre em contato com a administração.</p>
+                        </div>
+                    {% elif not horarios %}
+                        <div class="info-card">
+                            <h4><i class="fas fa-calendar-times me-2"></i>Horários não configurados</h4>
+                            <p>Os horários de missas ainda não foram configurados. Entre em contato com a paróquia para mais informações.</p>
+                        </div>
+                    {% else %}
+                        <!-- Dias da semana -->
+                        {% for dia, horarios_dia in horarios.items %}
+                            <div class="dia-card">
+                                <div class="dia-header">
+                                    {% if dia == "Domingo" %}
+                                        <i class="fas fa-sun"></i>
+                                    {% elif dia == "Segunda-feira" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% elif dia == "Terça-feira" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% elif dia == "Quarta-feira" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% elif dia == "Quinta-feira" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% elif dia == "Sexta-feira" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% elif dia == "Sábado" %}
+                                        <i class="fas fa-calendar-week"></i>
+                                    {% endif %}
+                                    {{ dia }}
+                                </div>
+                                <div class="dia-body">
+                                    {% if horarios_dia %}
+                                        <div class="horarios-list">
+                                            {% for horario in horarios_dia %}
+                                                <div class="horario-badge">
+                                                    <i class="fas fa-clock"></i>
+                                                    {{ horario }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="sem-horarios">
+                                            <i class="fas fa-calendar-times"></i>
+                                            <p class="mb-0">Nenhum horário definido para este dia</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Botão voltar -->
+                    <div class="text-center mt-4">
+                        <a href="{% url 'home' %}" class="voltar-btn">
+                            <i class="fas fa-arrow-left"></i>
+                            Voltar à Página Inicial
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

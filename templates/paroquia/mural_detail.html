@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Mural{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-images me-2"></i>
+                            Detalhes do Mural
+                        </h4>
+                        <div>
+                            <a href="{% url 'mural_update' mural.pk %}" class="btn btn-light btn-sm me-2">
+                                <i class="fas fa-edit me-1"></i>
+                                Editar
+                            </a>
+                            <a href="{% url 'mural_delete' mural.pk %}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>
+                                Excluir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Informações Básicas -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Informações Básicas
+                            </h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Título:</strong></td>
+                                    <td>{{ mural.titulo_mural }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data do Evento:</strong></td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{ mural.data_mural|date:"d/m/Y" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        {% if mural.ativo %}
+                                            <span class="badge bg-success">Ativo</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inativo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data de Cadastro:</strong></td>
+                                    <td>{{ mural.data_cadastro|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Última Atualização:</strong></td>
+                                    <td>{{ mural.data_atualizacao|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Estatísticas
+                            </h5>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="text-primary">{{ mural.get_fotos_count }}</h3>
+                                            <small class="text-muted">Fotos</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="text-success">{{ mural.get_legendas_count }}</h3>
+                                            <small class="text-muted">Legendas</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fotos e Legendas -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-camera me-2"></i>
+                                Fotos e Legendas
+                            </h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        {% if mural.foto1_mural %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ mural.foto1_mural.url }}" class="card-img-top" alt="Foto 1" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if mural.legenda1_mural %}
+                                        <p class="card-text">{{ mural.legenda1_mural }}</p>
+                                    {% else %}
+                                        <p class="card-text text-muted"><em>Sem legenda</em></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if mural.foto2_mural %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ mural.foto2_mural.url }}" class="card-img-top" alt="Foto 2" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if mural.legenda2_mural %}
+                                        <p class="card-text">{{ mural.legenda2_mural }}</p>
+                                    {% else %}
+                                        <p class="card-text text-muted"><em>Sem legenda</em></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if mural.foto3_mural %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ mural.foto3_mural.url }}" class="card-img-top" alt="Foto 3" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if mural.legenda3_mural %}
+                                        <p class="card-text">{{ mural.legenda3_mural }}</p>
+                                    {% else %}
+                                        <p class="card-text text-muted"><em>Sem legenda</em></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if mural.foto4_mural %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ mural.foto4_mural.url }}" class="card-img-top" alt="Foto 4" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if mural.legenda4_mural %}
+                                        <p class="card-text">{{ mural.legenda4_mural }}</p>
+                                    {% else %}
+                                        <p class="card-text text-muted"><em>Sem legenda</em></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if mural.foto5_mural %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ mural.foto5_mural.url }}" class="card-img-top" alt="Foto 5" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if mural.legenda5_mural %}
+                                        <p class="card-text">{{ mural.legenda5_mural }}</p>
+                                    {% else %}
+                                        <p class="card-text text-muted"><em>Sem legenda</em></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if not mural.foto1_mural and not mural.foto2_mural and not mural.foto3_mural and not mural.foto4_mural and not mural.foto5_mural %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhuma foto cadastrada</h5>
+                        <p class="text-muted">Este mural não possui fotos.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Botões de Ação -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'mural_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>
+                    Voltar à Lista
+                </a>
+                <div>
+                    <a href="{% url 'mural_update' mural.pk %}" class="btn btn-warning me-2">
+                        <i class="fas fa-edit me-1"></i>
+                        Editar Mural
+                    </a>
+                    <a href="{% url 'mural_delete' mural.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>
+                        Excluir Mural
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

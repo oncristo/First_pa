@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Configurações Visuais - Sistema Paroquial{% endblock %}
+
+{% block extra_css %}
+<style>
+    .config-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .preview-container {
+        text-align: center;
+        margin-top: 15px;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+    }
+    
+    .preview-image {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .config-icon {
+        font-size: 2rem;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+    
+    .form-section-title {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-palette"></i> Configurações Visuais</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-cogs"></i> Administrador
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Ver Página Inicial
+                    </a>
+                </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-church"></i> Configurações Visuais - {{ paroquia.nome_paroquia }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Foto de Capa -->
+                        <div class="config-section">
+                            <h5 class="form-section-title">
+                                <i class="fas fa-image config-icon"></i>
+                                Foto de Capa (Igreja)
+                            </h5>
+                            <p class="text-muted mb-3">Esta foto aparece na página inicial como imagem principal da igreja.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.foto_capa.id_for_label }}" class="form-label">
+                                            {{ form.foto_capa.label }}
+                                        </label>
+                                        {{ form.foto_capa }}
+                                        {% if form.foto_capa.errors %}
+                                            <div class="text-danger">{{ form.foto_capa.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">{{ form.foto_capa.help_text }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="preview-container">
+                                        <h6>Preview da Foto de Capa</h6>
+                                        <img id="preview-capa" src="{{ config.get_foto_capa_url }}" 
+                                             alt="Foto de Capa" class="preview-image">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto do Brasão -->
+                        <div class="config-section">
+                            <h5 class="form-section-title">
+                                <i class="fas fa-shield-alt config-icon"></i>
+                                Foto do Brasão (Logo)
+                            </h5>
+                            <p class="text-muted mb-3">Logo ou brasão da paróquia que pode ser usado no cabeçalho.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.foto_brasao.id_for_label }}" class="form-label">
+                                            {{ form.foto_brasao.label }}
+                                        </label>
+                                        {{ form.foto_brasao }}
+                                        {% if form.foto_brasao.errors %}
+                                            <div class="text-danger">{{ form.foto_brasao.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">{{ form.foto_brasao.help_text }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="preview-container">
+                                        <h6>Preview do Brasão</h6>
+                                        <img id="preview-brasao" src="{{ config.get_foto_brasao_url }}" 
+                                             alt="Brasão" class="preview-image">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto do Padroeiro -->
+                        <div class="config-section">
+                            <h5 class="form-section-title">
+                                <i class="fas fa-pray config-icon"></i>
+                                Foto do(a) Santo(a) Padroeiro(a)
+                            </h5>
+                            <p class="text-muted mb-3">Imagem do santo padroeiro da paróquia.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.foto_padroeiro.id_for_label }}" class="form-label">
+                                            {{ form.foto_padroeiro.label }}
+                                        </label>
+                                        {{ form.foto_padroeiro }}
+                                        {% if form.foto_padroeiro.errors %}
+                                            <div class="text-danger">{{ form.foto_padroeiro.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">{{ form.foto_padroeiro.help_text }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="preview-container">
+                                        <h6>Preview do Padroeiro</h6>
+                                        <img id="preview-padroeiro" src="{{ config.get_foto_padroeiro_url }}" 
+                                             alt="Padroeiro" class="preview-image">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Imagem Principal da Homepage -->
+                        <div class="config-section">
+                            <h5 class="form-section-title">
+                                <i class="fas fa-home config-icon"></i>
+                                Imagem Principal (Homepage)
+                            </h5>
+                            <p class="text-muted mb-3">Esta é a imagem principal que aparece no topo da página inicial. Dimensões recomendadas: 286px altura x 253px largura mínima.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.imagem_principal.id_for_label }}" class="form-label">
+                                            {{ form.imagem_principal.label }}
+                                        </label>
+                                        {{ form.imagem_principal }}
+                                        {% if form.imagem_principal.errors %}
+                                            <div class="text-danger">{{ form.imagem_principal.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">{{ form.imagem_principal.help_text }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="preview-container">
+                                        <h6>Preview da Imagem Principal</h6>
+                                        <img id="preview-principal" src="{{ config.get_imagem_principal_url }}" 
+                                             alt="Imagem Principal" class="preview-image">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="config-section">
+                            <h5 class="form-section-title">
+                                <i class="fas fa-toggle-on config-icon"></i>
+                                Status da Configuração
+                            </h5>
+                            <div class="form-check">
+                                {{ form.ativo }}
+                                <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                    {{ form.ativo.label }}
+                                </label>
+                                <div class="form-text">{{ form.ativo.help_text }}</div>
+                            </div>
+                        </div>
+
+                        <!-- Botões de ação -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'admin_area' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Voltar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Configurações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input, previewId) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById(previewId).src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %} 

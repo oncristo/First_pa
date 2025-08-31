@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Excluir Item: {{ item.itemacao }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row bg-danger text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fas fa-trash me-2"></i>Excluir Item</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'cad_plano_detail' plano.pk %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Confirmação -->
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-warning me-2"></i>Atenção!</h6>
+                        <p class="mb-0">Você está prestes a excluir o item <strong>"{{ item.itemacao }}"</strong> do plano.</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><strong>Informações do Item:</strong></h6>
+                            <ul class="list-unstyled">
+                                <li><strong>ID:</strong> {{ item.id }}</li>
+                                <li><strong>Ação:</strong> {{ item.itemacao }}</li>
+                                <li><strong>Membro:</strong> 
+                                    {% if item.itemmembro %}
+                                        {{ item.itemmembro.nome_completo }}
+                                    {% else %}
+                                        Não definido
+                                    {% endif %}
+                                </li>
+                                <li><strong>Plano:</strong> {{ plano.titulo_plano }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><strong>Impacto da Exclusão:</strong></h6>
+                            <ul class="text-danger">
+                                <li>O item será removido do plano</li>
+                                <li>Esta ação não pode ser desfeita</li>
+                                <li>Os dados serão perdidos permanentemente</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'cad_plano_detail' plano.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

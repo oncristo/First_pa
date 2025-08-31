@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dizimistas - Consulta{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-hands-helping me-2"></i>
+                        Cadastro de Dizimistas
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    {% if acesso_negado %}
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-lock fa-2x mb-3"></i>
+                            <h5>Acesso Restrito</h5>
+                            <p class="mb-3">{{ mensagem }}</p>
+                            <a href="{% url 'login' %}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Fazer Login
+                            </a>
+                        </div>
+                    {% else %}
+                        <!-- Formulário de Busca -->
+                        <form method="GET" class="mb-4">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label for="telefone" class="form-label">
+                                            <i class="fas fa-phone me-2"></i>Verificar/Cadastrar
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control form-control-lg" 
+                                               id="telefone" 
+                                               name="telefone" 
+                                               value="{{ telefone }}"
+                                               placeholder="Digite seu telefone (ex: 18997366866)"
+                                               maxlength="11">
+                                        <div class="form-text">
+                                            Digite apenas números, sem DDD (55)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-success btn-lg w-100">
+                                        <i class="fas fa-search me-2"></i>Verificar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Mensagem de Resultado -->
+                        {% if mensagem %}
+                            <div class="alert {% if dizimista %}alert-success{% else %}alert-info{% endif %} text-center">
+                                <i class="fas {% if dizimista %}fa-check-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+                                {{ mensagem }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Resultado da Busca -->
+                        {% if dizimista %}
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-user me-2"></i>Dizimista Já Cadastrado
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3 text-center">
+                                            {% if dizimista.foto %}
+                                                <img src="{{ dizimista.foto.url }}" 
+                                                     alt="Foto do dizimista" 
+                                                     class="img-fluid rounded-circle mb-3"
+                                                     style="width: 120px; height: 120px; object-fit: cover;">
+                                            {% else %}
+                                                <img src="{% static 'img/default-avatar.png' %}" 
+                                                     alt="Foto padrão" 
+                                                     class="img-fluid rounded-circle mb-3"
+                                                     style="width: 120px; height: 120px; object-fit: cover;">
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-9">
+                                            <h5 class="text-success">{{ dizimista.nome }}</h5>
+                                            <p class="text-muted mb-2">
+                                                <i class="fas fa-phone me-2"></i>{{ dizimista.telefone }}
+                                            </p>
+                                            {% if dizimista.email %}
+                                                <p class="text-muted mb-2">
+                                                    <i class="fas fa-envelope me-2"></i>{{ dizimista.email }}
+                                                </p>
+                                            {% endif %}
+                                            <p class="mb-2">
+                                                <span class="badge {% if dizimista.status %}bg-success{% else %}bg-warning{% endif %}">
+                                                    {% if dizimista.status %}Ativo{% else %}Pendente{% endif %}
+                                                </span>
+                                            </p>
+                                            {% if dizimista.valor %}
+                                                <p class="mb-2">
+                                                    <i class="fas fa-dollar-sign me-2"></i>
+                                                    <strong>Valor do Dízimo:</strong> R$ {{ dizimista.valor|floatformat:2 }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Botão de Visualização -->
+                                    <div class="row mt-3">
+                                        <div class="col-md-12">
+                                            <a href="{% url 'dizimista_publico_detail' telefone=dizimista.telefone %}" 
+                                               class="btn btn-success w-100">
+                                                <i class="fas fa-eye me-2"></i>Ver Meus Dados
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Informações Adicionais -->
+                        <div class="mt-4">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle me-2"></i>Como Funciona:</h6>
+                                <ul class="mb-0">
+                                    <li>Digite apenas números no telefone (sem DDD 55)</li>
+                                    <li>Se você já é dizimista, poderá visualizar seus dados</li>
+                                    <li>Se não for dizimista, será direcionado para o cadastro</li>
+                                    <li>Novos cadastros ficam com status "Pendente" até aprovação</li>
+                                    <li>Para alterações nos dados, entre em contato com a paróquia</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Botão Voltar -->
+                        <div class="mt-4">
+                            <a href="{% url 'home' %}" class="btn btn-secondary w-100">
+                                <i class="fas fa-home me-2"></i>Voltar ao Início
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para telefone
+    const telefoneInput = document.getElementById('telefone');
+    if (telefoneInput) {
+        telefoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) {
+                value = value.slice(0, 11);
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %} 

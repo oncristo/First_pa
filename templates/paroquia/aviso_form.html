@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}Editar Aviso{% else %}Novo Aviso{% endif %} - Administração
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-bullhorn me-2"></i>
+                        {% if form.instance.pk %}
+                            Editar Aviso
+                        {% else %}
+                            Novo Aviso
+                        {% endif %}
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post" id="avisoForm">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <!-- Data a Realizar -->
+                            <div class="col-md-6">
+                                <label for="{{ form.data_realizar.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Data a Realizar *
+                                </label>
+                                {{ form.data_realizar }}
+                                {% if form.data_realizar.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.data_realizar.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Data em que o aviso deve ser exibido</div>
+                            </div>
+                            
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <label for="{{ form.ativo.id_for_label }}" class="form-label">
+                                    <i class="fas fa-toggle-on me-1"></i>
+                                    Status
+                                </label>
+                                <div class="form-check form-switch">
+                                    {{ form.ativo }}
+                                    <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                        Aviso Ativo
+                                    </label>
+                                </div>
+                                {% if form.ativo.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.ativo.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Título do Aviso -->
+                            <div class="col-12">
+                                <label for="{{ form.titulo_aviso.id_for_label }}" class="form-label">
+                                    <i class="fas fa-heading me-1"></i>
+                                    Título do Aviso *
+                                </label>
+                                {{ form.titulo_aviso }}
+                                {% if form.titulo_aviso.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.titulo_aviso.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Máximo 100 caracteres</div>
+                            </div>
+                            
+                            <!-- Texto do Aviso -->
+                            <div class="col-12">
+                                <label for="{{ form.texto_aviso.id_for_label }}" class="form-label">
+                                    <i class="fas fa-align-left me-1"></i>
+                                    Texto do Aviso *
+                                </label>
+                                {{ form.texto_aviso }}
+                                {% if form.texto_aviso.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.texto_aviso.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Máximo 255 caracteres</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Botões de Ação -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{% url 'aviso_list' %}" class="btn btn-secondary btn-lg">
+                                        <i class="fas fa-times me-2"></i>
+                                        Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>
+                                        {% if form.instance.pk %}
+                                            Atualizar Aviso
+                                        {% else %}
+                                            Salvar Aviso
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Preview do Aviso -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-eye me-2"></i>
+                        Preview do Aviso
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="preview" class="border rounded p-3 bg-light">
+                        <div class="text-muted text-center">
+                            <i class="fas fa-bullhorn fa-2x mb-2"></i>
+                            <p>Preencha os campos acima para ver o preview do aviso</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('avisoForm');
+    const dataRealizar = document.getElementById('{{ form.data_realizar.id_for_label }}');
+    const tituloAviso = document.getElementById('{{ form.titulo_aviso.id_for_label }}');
+    const textoAviso = document.getElementById('{{ form.texto_aviso.id_for_label }}');
+    const preview = document.getElementById('preview');
+    
+    // Configuração da data mínima
+    if (dataRealizar) {
+        const hoje = new Date().toISOString().split('T')[0];
+        dataRealizar.setAttribute('min', hoje);
+    }
+    
+    // Função para atualizar preview
+    function atualizarPreview() {
+        const titulo = tituloAviso.value || 'Título do Aviso';
+        const texto = textoAviso.value || 'Texto do aviso será exibido aqui...';
+        const data = dataRealizar.value ? new Date(dataRealizar.value).toLocaleDateString('pt-BR') : 'Data não definida';
+        
+        preview.innerHTML = `
+            <div class="alert alert-info">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="alert-heading mb-0">
+                        <i class="fas fa-bullhorn me-2"></i>
+                        ${titulo}
+                    </h6>
+                    <small class="text-muted">${data}</small>
+                </div>
+                <hr>
+                <p class="mb-0">${texto}</p>
+            </div>
+        `;
+    }
+    
+    // Event listeners para atualizar preview
+    tituloAviso.addEventListener('input', atualizarPreview);
+    textoAviso.addEventListener('input', atualizarPreview);
+    dataRealizar.addEventListener('change', atualizarPreview);
+    
+    // Atualizar preview inicial
+    atualizarPreview();
+    
+    // Validação básica do formulário
+    form.addEventListener('submit', function(e) {
+        const titulo = tituloAviso.value.trim();
+        const texto = textoAviso.value.trim();
+        const data = dataRealizar.value;
+        
+        if (!titulo) {
+            e.preventDefault();
+            alert('Por favor, preencha o título do aviso.');
+            tituloAviso.focus();
+            return false;
+        }
+        
+        if (!texto) {
+            e.preventDefault();
+            alert('Por favor, preencha o texto do aviso.');
+            textoAviso.focus();
+            return false;
+        }
+        
+        if (!data) {
+            e.preventDefault();
+            alert('Por favor, selecione a data a realizar.');
+            dataRealizar.focus();
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %} 

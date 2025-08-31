@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Dizimista{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-danger text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirmar Exclusão
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    {% if acesso_negado %}
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-lock fa-2x mb-3"></i>
+                            <h5>Acesso Restrito</h5>
+                            <p class="mb-3">{{ mensagem }}</p>
+                            <a href="{% url 'login' %}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Fazer Login
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center mb-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                            <h4 class="text-danger">Atenção!</h4>
+                            <p class="lead">Você está prestes a excluir o cadastro do dizimista:</p>
+                        </div>
+
+                        <!-- Dados do Dizimista -->
+                        <div class="card border-danger mb-4">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user me-2"></i>Dados do Dizimista
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 text-center">
+                                        {% if dizimista.foto %}
+                                            <img src="{{ dizimista.foto.url }}" 
+                                                 alt="Foto do dizimista" 
+                                                 class="img-fluid rounded-circle mb-3"
+                                                 style="width: 100px; height: 100px; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{% static 'img/default-avatar.png' %}" 
+                                                 alt="Foto padrão" 
+                                                 class="img-fluid rounded-circle mb-3"
+                                                 style="width: 100px; height: 100px; object-fit: cover;">
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h5 class="text-danger">{{ dizimista.nome }}</h5>
+                                        <p class="text-muted mb-1">
+                                            <i class="fas fa-phone me-2"></i>{{ dizimista.telefone }}
+                                        </p>
+                                        {% if dizimista.email %}
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-envelope me-2"></i>{{ dizimista.email }}
+                                            </p>
+                                        {% endif %}
+                                        <p class="mb-1">
+                                            <span class="badge {% if dizimista.status %}bg-success{% else %}bg-warning{% endif %}">
+                                                {% if dizimista.status %}Ativo{% else %}Pendente{% endif %}
+                                            </span>
+                                        </p>
+                                        {% if dizimista.valor %}
+                                            <p class="mb-1">
+                                                <i class="fas fa-dollar-sign me-2"></i>
+                                                <strong>Valor:</strong> R$ {{ dizimista.valor|floatformat:2 }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aviso Importante -->
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-circle me-2"></i>Aviso Importante:</h6>
+                            <ul class="mb-0">
+                                <li>Esta ação <strong>NÃO PODE SER DESFEITA</strong></li>
+                                <li>Todos os dados do dizimista serão <strong>PERMANENTEMENTE EXCLUÍDOS</strong></li>
+                                <li>Histórico de doações será perdido</li>
+                                <li>Se houver dúvidas, entre em contato com a paróquia</li>
+                            </ul>
+                        </div>
+
+                        <!-- Botões de Confirmação -->
+                        <form method="POST" class="mt-4">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <a href="{% url 'dizimista_publico_detail' telefone=dizimista.telefone %}" 
+                                       class="btn btn-secondary w-100">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eventos - Calendário{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-alt text-primary"></i> Eventos do Calendário</h2>
+                <div>
+                    <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                    </a>
+                    <a href="{% url 'eventos_dashboard' %}" class="btn btn-info me-2">
+                        <i class="fas fa-chart-bar"></i> Dashboard
+                    </a>
+                    <a href="{% url 'eventos_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Novo Evento
+                    </a>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ total_eventos }}</h5>
+                            <p class="card-text">Total de Eventos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ eventos_hoje }}</h5>
+                            <p class="card-text">Eventos Hoje</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ eventos_futuros }}</h5>
+                            <p class="card-text">Eventos Futuros</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ eventos_publicos }}</h5>
+                            <p class="card-text">Eventos Públicos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Busca -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-search"></i> Buscar Eventos</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            {{ search_form.titulo }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.tipo }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.prioridade }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.publico }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ search_form.ativo }}
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Filtros de Data -->
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Data Início:</label>
+                            {{ search_form.data_inicio }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Data Fim:</label>
+                            {{ search_form.data_fim }}
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <a href="{% url 'eventos_list' %}" class="btn btn-outline-secondary me-2">
+                                <i class="fas fa-times"></i> Limpar
+                            </a>
+                            <a href="{% url 'eventos_publico' %}" class="btn btn-outline-info" target="_blank">
+                                <i class="fas fa-eye"></i> Ver Público
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Eventos -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Lista de Eventos</h5>
+                </div>
+                <div class="card-body">
+                    {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Tipo</th>
+                                        <th>Data/Hora</th>
+                                        <th>Local</th>
+                                        <th>Prioridade</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for evento in page_obj %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ evento.titulo }}</strong>
+                                            {% if evento.repetir %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-redo"></i> Recorrente
+                                                </span>
+                                            {% endif %}
+                                            {% if evento.publico %}
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-globe"></i> Público
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <i class="{{ evento.get_tipo_icon }}"></i>
+                                            {{ evento.get_tipo_display }}
+                                        </td>
+                                        <td>
+                                            <div>{{ evento.data_inicio|date:"d/m/Y" }}</div>
+                                            {% if evento.hora_inicio %}
+                                                <small class="text-muted">{{ evento.hora_inicio|time:"H:i" }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ evento.local }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ evento.get_prioridade_class }}">
+                                                {{ evento.get_prioridade_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ evento.get_status_class }}">
+                                                {{ evento.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'eventos_detail' evento.pk %}" 
+                                                   class="btn btn-sm btn-outline-primary" 
+                                                   title="Ver detalhes">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'eventos_update' evento.pk %}" 
+                                                   class="btn btn-sm btn-outline-warning" 
+                                                   title="Editar">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'eventos_delete' evento.pk %}" 
+                                                   class="btn btn-sm btn-outline-danger" 
+                                                   title="Excluir">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginação -->
+                        {% if page_obj.has_other_pages %}
+                        <nav aria-label="Paginação de eventos">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if request.GET.titulo %}&titulo={{ request.GET.titulo }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.prioridade %}&prioridade={{ request.GET.prioridade }}{% endif %}{% if request.GET.publico %}&publico={{ request.GET.publico }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.titulo %}&titulo={{ request.GET.titulo }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.prioridade %}&prioridade={{ request.GET.prioridade }}{% endif %}{% if request.GET.publico %}&publico={{ request.GET.publico }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.titulo %}&titulo={{ request.GET.titulo }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.prioridade %}&prioridade={{ request.GET.prioridade }}{% endif %}{% if request.GET.publico %}&publico={{ request.GET.publico }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.titulo %}&titulo={{ request.GET.titulo }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.prioridade %}&prioridade={{ request.GET.prioridade }}{% endif %}{% if request.GET.publico %}&publico={{ request.GET.publico }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}{% if request.GET.data_inicio %}&data_inicio={{ request.GET.data_inicio }}{% endif %}{% if request.GET.data_fim %}&data_fim={{ request.GET.data_fim }}{% endif %}">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Nenhum evento encontrado</h4>
+                            <p class="text-muted">Não há eventos que correspondam aos critérios de busca.</p>
+                            <a href="{% url 'eventos_create' %}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Criar Primeiro Evento
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Grupos Litúrgicos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        Grupos Litúrgicos
+                    </h4>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'admin_area' %}" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-home me-1"></i>
+                            Área Admin
+                        </a>
+                        <a href="{% url 'grupos_create' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-plus me-1"></i>
+                            Novo Grupo
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Nome do Grupo</th>
+                                        <th>Eventos</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for grupo in page_obj %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ grupo.nome_grupo }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if grupo.get_eventos_display %}
+                                                <span class="text-muted">{{ grupo.get_eventos_display }}</span>
+                                            {% else %}
+                                                <span class="text-muted">Sem eventos definidos</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if grupo.ativo %}
+                                                <span class="badge bg-success">Ativo</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inativo</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'grupos_detail' grupo.pk %}" 
+                                                   class="btn btn-outline-primary btn-sm" 
+                                                   title="Ver detalhes">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'grupos_update' grupo.pk %}" 
+                                                   class="btn btn-outline-warning btn-sm" 
+                                                   title="Editar">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'grupos_delete' grupo.pk %}" 
+                                                   class="btn btn-outline-danger btn-sm" 
+                                                   title="Excluir">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginação -->
+                        {% if page_obj.has_other_pages %}
+                        <nav aria-label="Navegação de páginas">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">&laquo; Primeira</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                Total de grupos: {{ total_grupos }}
+                            </small>
+                        </div>
+
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Nenhum grupo litúrgico encontrado</h5>
+                            <p class="text-muted">Clique no botão "Novo Grupo" para começar a cadastrar.</p>
+                            <a href="{% url 'grupos_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>
+                                Criar Primeiro Grupo
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

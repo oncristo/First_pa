@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Evento - {{ evento.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i> Atenção!
+                        </h5>
+                        <p class="mb-0">
+                            Você está prestes a excluir o evento <strong>"{{ evento.titulo }}"</strong>. 
+                            Esta ação não pode ser desfeita.
+                        </p>
+                    </div>
+
+                    <!-- Informações do Evento -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle"></i> Detalhes do Evento
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Título:</strong><br>
+                                    {{ evento.titulo }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Tipo:</strong><br>
+                                    <i class="{{ evento.get_tipo_icon }}"></i> {{ evento.get_tipo_display }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Data:</strong><br>
+                                    {{ evento.data_inicio|date:"d/m/Y" }}
+                                </div>
+                                <div class="col-md-6">
+                                    {% if evento.hora_inicio %}
+                                        <strong>Hora:</strong><br>
+                                        {{ evento.hora_inicio|time:"H:i" }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Local:</strong><br>
+                                    {{ evento.local }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Prioridade:</strong><br>
+                                    <span class="badge bg-{{ evento.get_prioridade_class }}">
+                                        {{ evento.get_prioridade_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% if evento.descricao %}
+                            <hr>
+                            <div class="row">
+                                <div class="col-12">
+                                    <strong>Descrição:</strong><br>
+                                    {{ evento.descricao|truncatewords:30 }}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Avisos Importantes -->
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Informações Importantes:</h6>
+                        <ul class="mb-0">
+                            <li>Se este evento for recorrente, apenas este evento específico será excluído</li>
+                            <li>Se o evento for público, não aparecerá mais no calendário público</li>
+                            <li>Esta ação não pode ser desfeita</li>
+                        </ul>
+                    </div>
+
+                    <!-- Formulário de Confirmação -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <a href="{% url 'admin_area' %}" class="btn btn-secondary me-2">
+                                    <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                                </a>
+                                <a href="{% url 'eventos_detail' evento.pk %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eye"></i> Ver Detalhes
+                                </a>
+                            </div>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Confirmar Exclusão
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

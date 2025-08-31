@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Celebração{% endblock %}
+
+{% block content %}
+{% if acesso_negado %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-lock fa-4x text-warning mb-4"></i>
+                    <h2 class="mb-3 text-warning">Acesso Restrito</h2>
+                    <p class="lead">Por favor, faça seu login para ter acesso a esta funcionalidade.</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Fazer Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="container-fluid p-0">
+    <!-- Hero Section -->
+    <div class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-exclamation-triangle me-3"></i>
+                        Confirmar Exclusão
+                    </h1>
+                    <p class="lead mb-4">Tem certeza que deseja excluir esta celebração?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <a href="{% url 'celebracao_publico_detail' celebracao.telefone %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Voltar aos Detalhes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmação -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-trash me-2"></i>
+                            Confirmar Exclusão
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-exclamation-triangle fa-4x text-warning mb-3"></i>
+                            <h3 class="text-warning">Atenção!</h3>
+                            <p class="lead">Esta ação não pode ser desfeita.</p>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Celebração a ser excluída:
+                            </h5>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Tipo:</strong> {{ celebracao.tipo_celebracao }}<br>
+                                    <strong>Data:</strong> {{ celebracao.data_celebracao|date:"d/m/Y" }}<br>
+                                    <strong>Horário:</strong> {{ celebracao.horario|time:"H:i" }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Solicitante:</strong> {{ celebracao.nome_solicitante }}<br>
+                                    <strong>Telefone:</strong> {{ celebracao.telefone }}<br>
+                                    <strong>Status:</strong> 
+                                    <span class="badge bg-{{ celebracao.get_status_class }}">
+                                        {{ celebracao.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'celebracao_publico_detail' celebracao.telefone %}" 
+                                   class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>
+                                    Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="fas fa-trash me-2"></i>
+                                    Confirmar Exclusão
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hero-section {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.alert {
+    border-radius: 10px;
+    border: 1px solid #ffeaa7;
+}
+
+.badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+}
+</style>
+{% endif %}
+{% endblock %} 

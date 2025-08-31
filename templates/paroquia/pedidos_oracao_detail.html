@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    Detalhes do Pedido de Oração
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-praying-hands text-primary"></i> Detalhes do Pedido de Oração
+                        </h3>
+                        <div>
+                            {% if is_admin %}
+                                <a href="{% url 'admin_pedidos_oracao_update' pedido.pk %}" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="{% url 'admin_pedidos_oracao_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Voltar
+                                </a>
+                            {% else %}
+                                <a href="{% url 'pedidos_oracao_update' pedido.pk %}" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="{% url 'pedidos_oracao_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Voltar
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Informações do Solicitante -->
+                        <div class="col-md-6">
+                            <h5 class="text-primary">
+                                <i class="fas fa-user"></i> Informações do Solicitante
+                            </h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Nome:</strong></td>
+                                    <td>{{ pedido.nome_solicitante }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Telefone:</strong></td>
+                                    <td>{{ pedido.telefone_pedinte }}</td>
+                                </tr>
+                                {% if is_admin %}
+                                <tr>
+                                    <td><strong>Usuário:</strong></td>
+                                    <td>{{ pedido.usuario.username }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+
+                        <!-- Informações do Pedido -->
+                        <div class="col-md-6">
+                            <h5 class="text-primary">
+                                <i class="fas fa-pray"></i> Informações do Pedido
+                            </h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Data do Pedido:</strong></td>
+                                    <td>{{ pedido.data_pedido|date:"d/m/Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        <span class="badge bg-{{ pedido.get_status_class }} fs-6">
+                                            {{ pedido.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data de Cadastro:</strong></td>
+                                    <td>{{ pedido.data_cadastro|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Última Atualização:</strong></td>
+                                    <td>{{ pedido.data_atualizacao|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Tipo de Oração -->
+                    <div class="mb-4">
+                        <h5 class="text-primary">
+                            <i class="fas fa-tag"></i> Tipo de Oração
+                        </h5>
+                        <div class="alert alert-info">
+                            <strong>{{ pedido.tipo_oracao }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Descrição -->
+                    <div class="mb-4">
+                        <h5 class="text-primary">
+                            <i class="fas fa-file-alt"></i> Descrição
+                        </h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <p class="mb-0">{{ pedido.descricao|linebreaks }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Timeline -->
+                    <div class="mb-4">
+                        <h5 class="text-primary">
+                            <i class="fas fa-clock"></i> Status do Pedido
+                        </h5>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Criado</h6>
+                                    <p class="text-muted">{{ pedido.data_cadastro|date:"d/m/Y H:i" }}</p>
+                                </div>
+                            </div>
+                            
+                            {% if pedido.status == 'REALIZADO' %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success">
+                                    <i class="fas fa-pray"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6>Oração Realizada</h6>
+                                    <p class="text-muted">{{ pedido.data_atualizacao|date:"d/m/Y H:i" }}</p>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-warning">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6>Aguardando Oração</h6>
+                                    <p class="text-muted">Status atual: Pendente</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% if is_admin %}
+                                <a href="{% url 'admin_pedidos_oracao_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Voltar à Lista
+                                </a>
+                            {% else %}
+                                <a href="{% url 'pedidos_oracao_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Voltar à Lista
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if is_admin %}
+                                <a href="{% url 'admin_pedidos_oracao_update' pedido.pk %}" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="{% url 'admin_pedidos_oracao_delete' pedido.pk %}" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </a>
+                            {% else %}
+                                <a href="{% url 'pedidos_oracao_update' pedido.pk %}" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="{% url 'pedidos_oracao_delete' pedido.pk %}" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-left: 10px;
+}
+
+.timeline-content h6 {
+    margin: 0 0 5px 0;
+    color: #495057;
+}
+
+.timeline-content p {
+    margin: 0;
+    font-size: 14px;
+}
+</style>
+{% endblock %} 

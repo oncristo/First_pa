@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if pedido %}
+        Editar Pedido de Oração
+    {% else %}
+        Novo Pedido de Oração
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-praying-hands text-primary"></i> 
+                            {% if pedido %}
+                                Editar Pedido de Oração
+                            {% else %}
+                                Novo Pedido de Oração
+                            {% endif %}
+                        </h3>
+                        <div>
+                            {% if is_admin %}
+                                <a href="{% url 'admin_pedidos_oracao_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-arrow-left"></i> Voltar
+                                </a>
+                            {% else %}
+                                <a href="{% url 'pedidos_oracao_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-arrow-left"></i> Voltar
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Nome do Solicitante -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.nome_solicitante.id_for_label }}" class="form-label">
+                                    {{ form.nome_solicitante.label }}
+                                </label>
+                                {{ form.nome_solicitante }}
+                                {% if form.nome_solicitante.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.nome_solicitante.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.nome_solicitante.help_text %}
+                                    <div class="form-text">{{ form.nome_solicitante.help_text }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Telefone do Pedinte -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.telefone_pedinte.id_for_label }}" class="form-label">
+                                    {{ form.telefone_pedinte.label }}
+                                </label>
+                                {{ form.telefone_pedinte }}
+                                {% if form.telefone_pedinte.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.telefone_pedinte.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if form.telefone_pedinte.help_text %}
+                                    <div class="form-text">{{ form.telefone_pedinte.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Data do Pedido -->
+                        <div class="mb-3">
+                            <label for="{{ form.data_pedido.id_for_label }}" class="form-label">
+                                {{ form.data_pedido.label }}
+                            </label>
+                            {{ form.data_pedido }}
+                            {% if form.data_pedido.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.data_pedido.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.data_pedido.help_text %}
+                                <div class="form-text">{{ form.data_pedido.help_text }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Tipo de Oração -->
+                        <div class="mb-3">
+                            <label for="{{ form.tipo_oracao.id_for_label }}" class="form-label">
+                                {{ form.tipo_oracao.label }}
+                            </label>
+                            {{ form.tipo_oracao }}
+                            {% if form.tipo_oracao.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.tipo_oracao.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.tipo_oracao.help_text %}
+                                <div class="form-text">{{ form.tipo_oracao.help_text }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                                {{ form.descricao.label }}
+                            </label>
+                            {{ form.descricao }}
+                            {% if form.descricao.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.descricao.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.descricao.help_text %}
+                                <div class="form-text">{{ form.descricao.help_text }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status (apenas para admin ou edição) -->
+                        {% if is_admin or pedido %}
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                {{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.status.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.status.help_text %}
+                                <div class="form-text">{{ form.status.help_text }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Botões -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <div>
+                                {% if is_admin %}
+                                    <a href="{% url 'admin_pedidos_oracao_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> Voltar à Lista
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'pedidos_oracao_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> Voltar à Lista
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> {{ button_text|default:"Salvar" }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle text-info"></i> Informações
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-lightbulb text-warning"></i> Dicas para o Pedido:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Seja específico sobre o tipo de oração</li>
+                                <li><i class="fas fa-check text-success"></i> Descreva detalhadamente a situação</li>
+                                <li><i class="fas fa-check text-success"></i> Inclua nomes das pessoas envolvidas</li>
+                                <li><i class="fas fa-check text-success"></i> Mencione se é urgente ou não</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-clock text-info"></i> Processo:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-circle text-warning"></i> <strong>Pendente:</strong> Aguardando oração</li>
+                                <li><i class="fas fa-circle text-success"></i> <strong>Realizado:</strong> Oração já foi feita</li>
+                                <li><i class="fas fa-info-circle text-primary"></i> Você será notificado quando o status mudar</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Máscara para telefone
+document.addEventListener('DOMContentLoaded', function() {
+    const telefoneInput = document.getElementById('telefone_pedinte');
+    if (telefoneInput) {
+        telefoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                if (value.length === 11) {
+                    value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                } else if (value.length === 10) {
+                    value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+                }
+                e.target.value = value;
+            }
+        });
+    }
+});
+
+// Validação do formulário
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %} 

@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Escala Mensal de Celebrações - {{ mes_extenso }}/{{ ano }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row bg-primary text-white py-3">
+        <div class="col-md-8">
+            <h2><i class="fas fa-calendar-week me-2"></i>Escala Mensal de Celebrações</h2>
+            <h4>{{ mes_extenso }}/{{ ano }}</h4>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'admin_area' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulário de Busca -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Buscar Escala</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="mes" class="form-label">Mês</label>
+                            <select name="mes" id="mes" class="form-select" required>
+                                <option value="">Selecione o mês</option>
+                                <option value="1" {% if mes == 1 %}selected{% endif %}>Janeiro</option>
+                                <option value="2" {% if mes == 2 %}selected{% endif %}>Fevereiro</option>
+                                <option value="3" {% if mes == 3 %}selected{% endif %}>Março</option>
+                                <option value="4" {% if mes == 4 %}selected{% endif %}>Abril</option>
+                                <option value="5" {% if mes == 5 %}selected{% endif %}>Maio</option>
+                                <option value="6" {% if mes == 6 %}selected{% endif %}>Junho</option>
+                                <option value="7" {% if mes == 7 %}selected{% endif %}>Julho</option>
+                                <option value="8" {% if mes == 8 %}selected{% endif %}>Agosto</option>
+                                <option value="9" {% if mes == 9 %}selected{% endif %}>Setembro</option>
+                                <option value="10" {% if mes == 10 %}selected{% endif %}>Outubro</option>
+                                <option value="11" {% if mes == 11 %}selected{% endif %}>Novembro</option>
+                                <option value="12" {% if mes == 12 %}selected{% endif %}>Dezembro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="ano" class="form-label">Ano</label>
+                            <input type="number" name="ano" id="ano" class="form-control" value="{{ ano }}" min="2020" max="2030" required>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Buscar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-church me-2"></i>Total de Missas</h5>
+                    <h3>{{ total_missas }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-users me-2"></i>Total de Funções</h5>
+                    <h3>{{ total_funcoes }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escala Compacta por Dia -->
+    {% if escala_por_dia %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Escala Detalhada</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for dia, dados in escala_por_dia.items %}
+                            <div class="mb-4">
+                                <h6 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="fas fa-calendar-day me-2"></i>
+                                    Dia {{ dia }} - {{ dados.dia_semana }}
+                                </h6>
+                                
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th style="width: 10%">Hora</th>
+                                                <th style="width: 25%">Função</th>
+                                                <th style="width: 30%">Membro</th>
+                                                <th style="width: 35%">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for missa_info in dados.missas %}
+                                                {% for funcao in missa_info.funcoes %}
+                                                    <tr>
+                                                        <td>
+                                                            <strong>{{ missa_info.missa.horario|time:"H:i" }}</strong>
+                                                        </td>
+                                                        <td>
+                                                            <strong>{{ funcao.funcao }}</strong>
+                                                            {% if funcao.ordem_relativa %}
+                                                                <small class="text-muted ms-1">({{ funcao.ordem_relativa }}º)</small>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if funcao.membro %}
+                                                                <span class="text-success">
+                                                                    <i class="fas fa-user-check me-1"></i>
+                                                                    {{ funcao.membro.nome_completo }}
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="text-warning">
+                                                                    <i class="fas fa-user-times me-1"></i>
+                                                                    Sem membro atribuído
+                                                                </span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="{% url 'escala_mensal_editar_funcao' funcao.id %}" 
+                                                                   class="btn btn-sm btn-outline-primary" 
+                                                                   title="Editar">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                
+                                                                {% if funcao.membro %}
+                                                                    <a href="{% url 'escala_mensal_remover_membro' funcao.id %}" 
+                                                                       class="btn btn-sm btn-outline-danger" 
+                                                                       title="Remover Membro">
+                                                                        <i class="fas fa-user-minus"></i>
+                                                                    </a>
+                                                                {% else %}
+                                                                    <a href="{% url 'escala_mensal_atribuir_membro' funcao.id %}" 
+                                                                       class="btn btn-sm btn-outline-success" 
+                                                                       title="Atribuir Membro">
+                                                                        <i class="fas fa-user-plus"></i>
+                                                                    </a>
+                                                                {% endif %}
+                                                                
+                                                                <a href="{% url 'escala_mensal_confirmar_funcao' funcao.id %}" 
+                                                                   class="btn btn-sm btn-outline-success" 
+                                                                   title="Confirmar">
+                                                                    <i class="fas fa-check"></i>
+                                                                </a>
+                                                                
+                                                                <a href="{% url 'escala_mensal_negar_funcao' funcao.id %}" 
+                                                                   class="btn btn-sm btn-outline-warning" 
+                                                                   title="Negar">
+                                                                    <i class="fas fa-times"></i>
+                                                                </a>
+                                                                
+                                                                {% if forloop.first %}
+                                                                    <a href="{% url 'escala_mensal_editar_horario' missa_info.missa.id %}" 
+                                                                       class="btn btn-sm btn-outline-info" 
+                                                                       title="Editar Horário">
+                                                                        <i class="fas fa-clock"></i>
+                                                                    </a>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                {% empty %}
+                                                    <tr>
+                                                        <td colspan="4">
+                                                            <div class="alert alert-info mb-0">
+                                                                <i class="fas fa-info-circle me-2"></i>
+                                                                Nenhuma função litúrgica cadastrada para esta missa.
+                                                                <a href="{% url 'funcao_liturgica_adicionar' missa_info.missa.id %}" class="btn btn-sm btn-primary ms-2">
+                                                                    <i class="fas fa-plus me-1"></i>Adicionar Função
+                                                                </a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Nenhuma missa encontrada para {{ mes_extenso }}/{{ ano }}.</strong>
+                    <br>
+                    Verifique se a agenda mensal foi gerada para este período.
+                    <a href="{% url 'agenda_mensal_missas' %}" class="btn btn-primary ms-2">
+                        <i class="fas fa-calendar-plus me-1"></i>Gerar Agenda
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Auto-submit do formulário quando mês ou ano mudar
+document.addEventListener('DOMContentLoaded', function() {
+    const mesSelect = document.getElementById('mes');
+    const anoInput = document.getElementById('ano');
+    
+    mesSelect.addEventListener('change', function() {
+        if (mesSelect.value && anoInput.value) {
+            this.form.submit();
+        }
+    });
+    
+    anoInput.addEventListener('change', function() {
+        if (mesSelect.value && anoInput.value) {
+            this.form.submit();
+        }
+    });
+});
+</script>
+{% endblock %} 
