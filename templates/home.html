@@ -1,0 +1,1423 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Projeto On Crist - Paróquia{% endblock %}
+
+{% block content %}
+<!-- Seção de boas-vindas com container verde claro -->
+<div class="container-fluid welcome-section py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-5 col-sm-12">
+                <h2 class="mb-3 text-dark fw-bold">
+                    <i class="fas fa-church text-primary me-2"></i>
+                    Paróquia: <span class="paroquia-nome text-primary">{{ paroquia.nome_paroquia|default:"[Nome da Paróquia]" }}</span>
+                </h2>
+                <p class="lead mb-2 text-dark">
+                    <i class="fas fa-heart text-danger me-2"></i>
+                    Bem-vindos à nossa comunidade de fé!
+                </p>
+                <p class="text-dark fw-bold">
+                    Hoje, com a evolução da tecnologia, as informações estão mais fáceis de ser acessadas, distribuídas e divulgadas, 
+                    mesmo que muitas dessas informações sejam questionáveis quanto à sua veracidade; isso nos coloca expostos a todo 
+                    tipo de informação que nem sempre vai no caminho da legalidade, da ética e, sobretudo, no caminho do SENHOR. 
+                    Foi baseado neste contexto que criamos este aplicativo que une tecnologia e fé, uma nova maneira de estarmos 
+                    mais próximos aos nossos próximos.
+                </p>
+            </div>
+            <div class="col-lg-6 col-md-7 col-sm-12 text-center">
+                {% if config_visual and config_visual.imagem_principal %}
+                    <img src="{{ config_visual.imagem_principal.url }}" alt="Imagem Principal da Paróquia" class="img-fluid catedral-image" style="max-height: 286px; max-width: 100%; min-width: 253px; object-fit: contain;">
+                {% else %}
+                    <img src="{% static 'img/oncristo2.png' %}" alt="Jesus Cristo com Smartphone" class="img-fluid catedral-image" style="max-height: 286px; max-width: 100%; min-width: 253px; object-fit: contain;">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sistema de Banners Rotativos -->
+{% if banners %}
+<div class="container-fluid py-3" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="banner-container position-relative">
+                    <!-- Banner Ativo -->
+                    <div id="banner-ativo" class="banner-item active">
+                        <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+                            <div class="card-body p-0">
+                                <div class="row g-0">
+                                    <div class="col-md-4">
+                                        <img id="banner-imagem" src="" alt="Banner" class="img-fluid rounded-start h-100" style="object-fit: cover; min-height: 200px;">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="p-4">
+                                            <h4 id="banner-titulo" class="text-primary mb-2"></h4>
+                                            <p id="banner-descricao" class="text-muted mb-3"></p>
+                                            <div id="banner-info" class="row text-muted small">
+                                                <!-- Informações do patrocinador -->
+                                            </div>
+                                            <div class="mt-3">
+                                                <a id="banner-link" href="#" class="btn btn-primary btn-sm" target="_blank">
+                                                    <i class="fas fa-external-link-alt"></i> Visitar Site
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controles de navegação -->
+                    <div class="banner-controls position-absolute" style="top: 10px; right: 10px; z-index: 10;">
+                        <button id="banner-close" class="btn btn-sm btn-outline-secondary" title="Fechar Banner">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Indicadores -->
+                    <div class="banner-indicators position-absolute" style="bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 10;">
+                        <div class="btn-group btn-group-sm" role="group">
+                            {% for banner in banners %}
+                                <button type="button" class="btn btn-outline-primary banner-indicator" data-banner="{{ forloop.counter0 }}">
+                                    <i class="fas fa-circle"></i>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- JavaScript para o Sistema de Banners Rotativos -->
+<script>
+{% if banners %}
+const banners = [
+    {% for banner in banners %}
+    {
+        titulo: "{{ banner.titulo|escapejs }}",
+        descricao: "{{ banner.descricao|escapejs }}",
+        imagem: "{% if banner.imagem %}{{ banner.imagem.url }}{% else %}{% static 'img/banner-placeholder.svg' %}{% endif %}",
+        link: "{{ banner.get_absolute_url }}",
+        telefone: "{{ banner.telefone|default:''|escapejs }}",
+        endereco: "{{ banner.endereco|default:''|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+let bannerAtual = 0;
+let bannerInterval;
+let bannerFechado = false;
+
+function mostrarBanner(index) {
+    if (bannerFechado) return;
+    
+    const banner = banners[index];
+    if (!banner) return;
+    
+    console.log('Mostrando banner:', banner.titulo);
+    
+    // Atualizar conteúdo do banner
+    document.getElementById('banner-imagem').src = banner.imagem;
+    document.getElementById('banner-titulo').textContent = banner.titulo;
+    document.getElementById('banner-descricao').textContent = banner.descricao;
+    
+    // Atualizar informações do patrocinador
+    const bannerInfo = document.getElementById('banner-info');
+    bannerInfo.innerHTML = '';
+    
+    if (banner.telefone) {
+        bannerInfo.innerHTML += `
+            <div class="col-6">
+                <i class="fas fa-phone"></i> ${banner.telefone}
+            </div>
+        `;
+    }
+    
+    if (banner.endereco) {
+        bannerInfo.innerHTML += `
+            <div class="col-6">
+                <i class="fas fa-map-marker-alt"></i> ${banner.endereco}
+            </div>
+        `;
+    }
+    
+    // Atualizar link
+    const bannerLink = document.getElementById('banner-link');
+    if (banner.link && banner.link !== '#') {
+        bannerLink.href = banner.link;
+        bannerLink.style.display = 'inline-block';
+    } else {
+        bannerLink.style.display = 'none';
+    }
+    
+    // Atualizar indicadores
+    document.querySelectorAll('.banner-indicator').forEach((indicator, i) => {
+        if (i === index) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function proximoBanner() {
+    bannerAtual = (bannerAtual + 1) % banners.length;
+    mostrarBanner(bannerAtual);
+}
+
+function bannerAnterior() {
+    bannerAtual = (bannerAtual - 1 + banners.length) % banners.length;
+    mostrarBanner(bannerAtual);
+}
+
+function iniciarRotacao() {
+    if (bannerFechado) return;
+    
+    bannerInterval = setInterval(() => {
+        proximoBanner();
+    }, 5000); // Trocar a cada 5 segundos
+}
+
+function pararRotacao() {
+    if (bannerInterval) {
+        clearInterval(bannerInterval);
+    }
+}
+
+function fecharBanner() {
+    bannerFechado = true;
+    pararRotacao();
+    document.querySelector('.banner-container').style.display = 'none';
+    
+    // Salvar preferência no localStorage
+    localStorage.setItem('bannerFechado', 'true');
+}
+
+// Inicialização quando a página carrega
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM carregado, banners:', banners.length);
+    
+    // SEMPRE mostrar o banner (ignorar localStorage para teste)
+    // if (localStorage.getItem('bannerFechado') === 'true') {
+    //     console.log('Banner foi fechado anteriormente');
+    //     return;
+    // }
+    
+            // Mostrar primeiro banner
+        if (banners.length > 0) {
+            console.log('Mostrando banner 0');
+            mostrarBanner(0);
+            iniciarRotacao();
+        } else {
+        console.log('Nenhum banner encontrado');
+    }
+    
+    // Event listeners
+    const closeButton = document.getElementById('banner-close');
+    if (closeButton) {
+        closeButton.addEventListener('click', fecharBanner);
+    }
+    
+    // Indicadores
+    document.querySelectorAll('.banner-indicator').forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+            bannerAtual = index;
+            mostrarBanner(bannerAtual);
+            pararRotacao();
+            iniciarRotacao();
+        });
+    });
+    
+    // Pausar rotação quando o mouse está sobre o banner
+    const bannerContainer = document.querySelector('.banner-container');
+    if (bannerContainer) {
+        bannerContainer.addEventListener('mouseenter', pararRotacao);
+        bannerContainer.addEventListener('mouseleave', iniciarRotacao);
+    }
+    
+    // Navegação com teclado
+    document.addEventListener('keydown', (e) => {
+        if (bannerFechado) return;
+        
+        if (e.key === 'ArrowLeft') {
+            bannerAnterior();
+            pararRotacao();
+            iniciarRotacao();
+        } else if (e.key === 'ArrowRight') {
+            proximoBanner();
+            pararRotacao();
+            iniciarRotacao();
+        } else if (e.key === 'Escape') {
+            fecharBanner();
+        }
+    });
+    
+    // Debug: verificar se tudo está funcionando
+    setTimeout(() => {
+        console.log('🔍 DEBUG: Verificando sistema de banners...');
+        console.log('Banner atual:', bannerAtual);
+        console.log('Banner fechado:', bannerFechado);
+        console.log('Intervalo ativo:', !!bannerInterval);
+        console.log('Elementos encontrados:', {
+            imagem: !!document.getElementById('banner-imagem'),
+            titulo: !!document.getElementById('banner-titulo'),
+            descricao: !!document.getElementById('banner-descricao'),
+            container: !!document.querySelector('.banner-container')
+        });
+    }, 2000);
+});
+{% endif %}
+</script>
+
+<!-- POPUP DE TESTE SIMPLES PARA DEBUG - COMENTADO PARA VERIFICAÇÃO FUTURA -->
+<!--
+<div id="debug-popup" style="position: fixed; top: 20px; right: 20px; background: #ff6b6b; color: white; padding: 15px; border-radius: 10px; z-index: 9999; display: none; max-width: 300px;">
+    <h5>🐛 Debug Popup</h5>
+    <div id="debug-info">Carregando...</div>
+    <button onclick="document.getElementById('debug-popup').style.display='none'" style="background: white; color: #ff6b6b; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-top: 10px;">Fechar</button>
+    <button onclick="testarPopupAnuncios()" style="background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-top: 5px; width: 100%;">🧪 Testar Popup Anúncios</button>
+                    </div>
+                    
+<script>
+// Função de debug
+function mostrarDebugPopup(mensagem) {
+    const debugPopup = document.getElementById('debug-popup');
+    const debugInfo = document.getElementById('debug-info');
+    if (debugPopup && debugInfo) {
+        debugInfo.innerHTML = mensagem;
+        debugPopup.style.display = 'block';
+    }
+}
+
+// Teste simples - mostrar debug após 2 segundos
+setTimeout(() => {
+    mostrarDebugPopup('JavaScript funcionando! Popup de teste apareceu.');
+}, 2000);
+
+// Função para testar popup de anúncios
+function testarPopupAnuncios() {
+    mostrarDebugPopup('Testando popup de anúncios...');
+    if (typeof mostrarPopupAnuncio === 'function') {
+        mostrarDebugPopup('Função encontrada! Executando...');
+        popupFechado = false;
+        mostrarPopupAnuncio();
+    } else {
+        mostrarDebugPopup('ERRO: Função não encontrada!');
+    }
+}
+</script>
+-->
+
+
+
+<!-- Seção principal com fundo marrom ocupando toda a largura -->
+<div class="container-fluid main-content-section" style="background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8B4513 100%) !important; padding: 2rem 0 !important; min-height: calc(100vh - 300px) !important; position: relative !important; z-index: 1 !important;">
+    <div class="container">
+        <div class="row g-4">
+                    <!-- Informações -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm border-0" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 50%, #fdcb6e 100%) !important;">
+                                    <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Informações
+                    </h4>
+                </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                                                    <a href="{% url 'horarios_missas_publico' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-church me-3 text-primary"></i>
+                            <div>
+                                <h6 class="mb-1">Horários de Missas</h6>
+                                <small class="text-muted">Horários e celebrações</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'paroquia_info_publico' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-phone-alt me-3 text-success"></i>
+                            <div>
+                                <h6 class="mb-1">Contato</h6>
+                                <small class="text-muted">Fale conosco</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'liturgia_diaria' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-bible me-3 text-info"></i>
+                            <div>
+                                <h6 class="mb-1">Liturgia Diária</h6>
+                                <small class="text-muted">Fonte de vida</small>
+                            </div>
+                        </a>
+                                    <a href="{% url 'aniversariantes_mes_publico' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                <i class="fas fa-birthday-cake me-3 text-pink"></i>
+                <div>
+                    <h6 class="mb-1">Aniversariantes do Mês</h6>
+                    <small class="text-muted">Celebrações do mês</small>
+                </div>
+            </a>
+            <a href="{% url 'eventos_publico' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                <i class="fas fa-calendar-alt me-3 text-warning"></i>
+                <div>
+                    <h6 class="mb-1">Calendário de Eventos</h6>
+                    <small class="text-muted">Programação da paróquia</small>
+                </div>
+            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                    <!-- Serviços -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm border-0" style="background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 50%, #b1dfbb 100%) !important;">
+                                    <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-hands-helping me-2"></i>
+                        Serviços
+                    </h4>
+                </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                                                    <a href="{% url 'celebracao_publico_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-pray me-3 text-info"></i>
+                            <div>
+                                <h6 class="mb-1">Intenções de Missa</h6>
+                                <small class="text-muted">Pedidos e orações, Missa 7º. Dia</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'dizimista_publico_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-hands-helping me-3 text-success"></i>
+                            <div>
+                                <h6 class="mb-1">Quero ser Dizimista</h6>
+                                <small class="text-muted">Junte-se à nossa comunidade de fé e amor</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'avisos_publico' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-bullhorn me-3 text-primary"></i>
+                            <div>
+                                <h6 class="mb-1">Avisos da Paróquia</h6>
+                                <small class="text-muted">Confere a agenda Paroquial</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'doacoes' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-hand-holding-heart me-3 text-success"></i>
+                            <div>
+                                <h6 class="mb-1">Doações</h6>
+                                <small class="text-muted">PIX, Cartões ou Boleto</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'pedidos_oracao_publico_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-pray me-3 text-primary"></i>
+                            <div>
+                                <h6 class="mb-1">Pedidos de Orações</h6>
+                                <small class="text-muted">Orações, Agradecimentos, Louvores...</small>
+                            </div>
+                        </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                    <!-- Santo Padroeiro e Brasão -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm border-0" style="background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 50%, #f1b0b7 100%) !important;">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        Santo Padroeiro
+                    </h4>
+                </div>
+                <div class="card-body">
+                                        <!-- Catedral -->
+                    <div class="text-center mb-4">
+                        <img src="{{ config_visual.get_foto_capa_url }}" 
+                             alt="Catedral da Paróquia" 
+                             class="img-fluid rounded mb-3" 
+                             style="max-height: 165px; min-width: 220px; max-width: 100%; object-fit: contain;">
+                        <h6 class="text-dark mb-2">Catedral da Paróquia</h6>
+                        <a href="#" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-church me-1"></i>
+                            Conheça Nossa Igreja
+                        </a>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Santo Padroeiro -->
+                    <div class="text-center">
+                        <img src="{{ config_visual.get_foto_padroeiro_url }}" 
+                             alt="Santo Padroeiro" 
+                             class="img-fluid rounded mb-3" 
+                             style="max-height: 165px; min-width: 220px; max-width: 100%; object-fit: contain;">
+                        <h6 class="text-dark mb-2">Santo(a) Padroeiro(a)</h6>
+                        <a href="#" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-cross me-1"></i>
+                            Conheça sua História
+                        </a>
+                    </div>
+                    
+ 
+                </div>
+            </div>
+        </div>
+
+                    <!-- Mural -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm border-0" style="background: linear-gradient(135deg, #ffecd2 0%, #ffd8a8 50%, #ffc078 100%) !important;">
+                <div class="card-header" style="background: linear-gradient(135deg, #fd7e14 0%, #e55a00 50%, #cc4a00 100%) !important; color: white;">
+                    <h4 class="mb-0">
+                        <i class="fas fa-images me-2"></i>
+                        Mural
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Miniaturas de Fotos -->
+                    <div class="mural-miniaturas mb-3">
+                        <!-- Contador de murais -->
+                        <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 4px 8px; font-size: 11px; border-radius: 12px; z-index: 100;">
+                            <i class="fas fa-images me-1"></i>
+                            {{ murais_recentes|length }} murais
+                        </div>
+                        
+                        {% if murais_recentes %}
+                            {% for mural in murais_recentes|slice:":4" %}
+                                {% if mural.foto1_mural %}
+                                <div class="miniatura-foto posicao-{{ forloop.counter }}" style="transform: rotate({{ forloop.counter|add:"-2" }}deg);">
+                                    <img src="{{ mural.foto1_mural.url }}" 
+                                         alt="{{ mural.titulo_mural }}" 
+                                         onclick="abrirBuscaMural()"
+                                         title="{{ mural.titulo_mural }}">
+
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <!-- Fotos de exemplo quando não há murais -->
+                            <div class="miniatura-foto posicao-1" style="transform: rotate(-2deg);">
+                                <img src="{% static 'img/default-avatar.png' %}" alt="Evento 1" onclick="abrirBuscaMural()">
+                            </div>
+                            <div class="miniatura-foto posicao-2" style="transform: rotate(1deg);">
+                                <img src="{% static 'img/default-avatar.png' %}" alt="Evento 2" onclick="abrirBuscaMural()">
+                            </div>
+                            <div class="miniatura-foto posicao-3" style="transform: rotate(-1deg);">
+                                <img src="{% static 'img/default-avatar.png' %}" alt="Evento 3" onclick="abrirBuscaMural()">
+                            </div>
+                            <div class="miniatura-foto posicao-4" style="transform: rotate(2deg);">
+                                <img src="{% static 'img/default-avatar.png' %}" alt="Evento 4" onclick="abrirBuscaMural()">
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Botão Ver Mais -->
+                    <div class="text-center mb-3">
+                        <button class="btn btn-sm btn-outline-warning" onclick="abrirBuscaMural()">
+                            <i class="fas fa-search me-1"></i>
+                            Ver Mais Eventos
+                        </button>
+                    </div>
+                    
+                    <!-- Redes Sociais -->
+                    <div class="redes-sociais">
+                        <h6 class="text-center mb-2">
+                            <i class="fas fa-share-alt me-1"></i>
+                            Siga-nos
+                        </h6>
+                        <div class="d-flex justify-content-center gap-2">
+                            {% if config_visual.facebook_url %}
+                                <a href="{{ config_visual.facebook_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-primary" onclick="abrirRedeSocial('facebook')">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            {% endif %}
+                            
+                            {% if config_visual.instagram_url %}
+                                <a href="{{ config_visual.instagram_url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-info" onclick="abrirRedeSocial('instagram')">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            {% endif %}
+                            
+                            {% if config_visual.whatsapp_url %}
+                                <a href="{{ config_visual.whatsapp_url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                            {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-success" onclick="abrirRedeSocial('whatsapp')">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                            {% endif %}
+                            
+                            {% if config_visual.youtube_url %}
+                                <a href="{{ config_visual.youtube_url }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-danger" onclick="abrirRedeSocial('youtube')">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+
+            <!-- Seção de Funcionalidades Especiais -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, #d6d8db 0%, #c6c8ca 50%, #b6b8ba 100%) !important;">
+                                    <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-magic me-2"></i>
+                        Funcionalidades Especiais
+                    </h4>
+                </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <a href="#" class="btn btn-outline-primary btn-lg w-100" onclick="openMissasOnline()">
+                                    <i class="fas fa-video me-2"></i>
+                                    Missas Online
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="#" class="btn btn-outline-success btn-lg w-100" onclick="compartilharPagina()">
+                                    <i class="fas fa-share-alt me-2"></i>
+                                    Compartilhar
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="#" class="btn btn-outline-success btn-lg w-100" onclick="enviarWhatsApp()">
+                                    <i class="fab fa-whatsapp me-2"></i>
+                                    WhatsApp
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="#" class="btn btn-outline-primary btn-lg w-100" onclick="mostrarGaleria()">
+                                    <i class="fas fa-images me-2"></i>
+                                    Galeria
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Busca de Mural -->
+<div class="modal fade" id="buscaMuralModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-search me-2"></i>
+                    Buscar Eventos do Mural
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Filtros de Busca -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Tipo de Evento</label>
+                        <select class="form-select" id="filtroTipo">
+                            <option value="">Todos os tipos</option>
+                            <option value="missa">Missas</option>
+                            <option value="celebracao">Celebrações</option>
+                            <option value="evento">Eventos</option>
+                            <option value="festa">Festas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Data</label>
+                        <input type="date" class="form-control" id="filtroData">
+                    </div>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <button class="btn btn-warning" onclick="buscarMural()">
+                        <i class="fas fa-search me-1"></i>
+                        Buscar
+                    </button>
+                    <a href="{% url 'mural_publico' %}" class="btn btn-outline-primary ms-2">
+                        <i class="fas fa-images me-1"></i>
+                        Ver Todos os Murais
+                    </a>
+                </div>
+                
+                <!-- Resultados da Busca -->
+                <div id="resultadosBusca" class="mt-3">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-search fa-2x mb-2"></i>
+                        <p>Use os filtros acima para buscar eventos específicos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Missas Online -->
+<div class="modal fade" id="missasOnlineModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-video me-2"></i>
+                    Missas Online
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-play-circle fa-3x text-primary mb-3"></i>
+                                <h6>Missa Dominical</h6>
+                                <p class="text-muted">Domingo às 10:00h</p>
+                                <button class="btn btn-primary">Assistir</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-play-circle fa-3x text-success mb-3"></i>
+                                <h6>Missa Semanal</h6>
+                                <p class="text-muted">Terça às 19:00h</p>
+                                <button class="btn btn-success">Assistir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Adicionar Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- CSS personalizado -->
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    .bg-pink {
+        background-color: #e91e63;
+    }
+    .text-pink {
+        color: #e91e63;
+    }
+    .btn-outline-success:hover {
+        background-color: #25d366;
+        border-color: #25d366;
+    }
+    
+    /* Estilos para o Mural */
+    .mural-miniaturas {
+        position: relative;
+        height: 150px;
+        width: 100%;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .miniatura-foto {
+        position: absolute !important;
+        width: 70px !important;
+        height: 70px !important;
+        border: 4px solid #fff !important;
+        border-radius: 10px !important;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3) !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        overflow: hidden !important;
+        z-index: 1 !important;
+    }
+    
+    .miniatura-foto:hover {
+        transform: scale(1.15) !important;
+        z-index: 10 !important;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.4) !important;
+    }
+    
+    .miniatura-foto.posicao-1 {
+        top: 15px !important;
+        left: 15px !important;
+    }
+    
+    .miniatura-foto.posicao-2 {
+        top: 25px !important;
+        right: 15px !important;
+    }
+    
+    .miniatura-foto.posicao-3 {
+        bottom: 15px !important;
+        left: 25px !important;
+    }
+    
+    .miniatura-foto.posicao-4 {
+        bottom: 25px !important;
+        right: 25px !important;
+    }
+    
+    .miniatura-foto img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+    }
+    
+    .redes-sociais {
+        border-top: 1px solid #dee2e6;
+        padding-top: 15px;
+    }
+    
+    .redes-sociais .btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    
+
+</style>
+
+<!-- JavaScript para funcionalidades -->
+<script>
+function openMissasOnline() {
+    var modal = new bootstrap.Modal(document.getElementById('missasOnlineModal'));
+    modal.show();
+}
+
+function compartilharPagina() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'Projeto On Crist - Paróquia',
+            text: 'Conheça nossa paróquia!',
+            url: window.location.href
+        });
+    } else {
+        // Fallback para navegadores que não suportam Web Share API
+        navigator.clipboard.writeText(window.location.href).then(function() {
+            alert('Link copiado para a área de transferência!');
+        });
+    }
+}
+
+function enviarWhatsApp() {
+    const mensagem = encodeURIComponent('Olá! Conheça nossa paróquia: ' + window.location.href);
+    const numero = '5511999999999'; // Substitua pelo número da paróquia
+    window.open(`https://wa.me/${numero}?text=${mensagem}`, '_blank');
+}
+
+function mostrarGaleria() {
+    alert('Galeria de imagens em desenvolvimento!');
+}
+
+function abrirBuscaMural() {
+    new bootstrap.Modal(document.getElementById('buscaMuralModal')).show();
+}
+
+function buscarMural() {
+    const tipo = document.getElementById('filtroTipo').value;
+    const data = document.getElementById('filtroData').value;
+    
+    // Simular busca (você pode implementar a busca real aqui)
+    const resultadosDiv = document.getElementById('resultadosBusca');
+    
+    if (tipo || data) {
+        resultadosDiv.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Buscando por: ${tipo ? 'Tipo: ' + tipo : ''} ${data ? 'Data: ' + data : ''}
+            </div>
+            <div class="text-center">
+                <p class="text-muted">Resultados serão exibidos aqui...</p>
+                <a href="{% url 'mural_publico' %}" class="btn btn-primary">
+                    Ver Todos os Murais
+                </a>
+            </div>
+        `;
+    } else {
+        resultadosDiv.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-search fa-2x mb-2"></i>
+                <p>Use os filtros acima para buscar eventos específicos</p>
+            </div>
+        `;
+    }
+}
+
+function abrirRedeSocial(rede) {
+    const urls = {
+        'facebook': {
+            web: 'https://facebook.com/sua-paroquia',
+            app: 'fb://page/sua-paroquia',
+            fallback: 'https://facebook.com/sua-paroquia'
+        },
+        'instagram': {
+            web: 'https://instagram.com/sua-paroquia',
+            app: 'instagram://user?username=sua-paroquia',
+            fallback: 'https://instagram.com/sua-paroquia'
+        },
+        'whatsapp': {
+            web: 'https://wa.me/5511999999999',
+            app: 'whatsapp://send?phone=5511999999999',
+            fallback: 'https://wa.me/5511999999999'
+        },
+        'youtube': {
+            web: 'https://youtube.com/sua-paroquia',
+            app: 'youtube://channel/sua-paroquia',
+            fallback: 'https://youtube.com/sua-paroquia'
+        }
+    };
+    
+    if (urls[rede]) {
+        const urlConfig = urls[rede];
+        
+        // Detectar se é dispositivo móvel
+        if (/Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+            // Tentar abrir o app primeiro
+            const appUrl = urlConfig.app;
+            const fallbackUrl = urlConfig.fallback;
+            
+            // Método 1: Tentar abrir diretamente o app
+            try {
+                // Para iOS, usar location.href
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                    window.location.href = appUrl;
+                } else {
+                    // Para Android, usar window.open
+                    window.open(appUrl, '_blank');
+                }
+                
+                // Aguardar um pouco e verificar se o app foi aberto
+                setTimeout(() => {
+                    // Se ainda estamos na página, o app não foi aberto
+                    // Abrir o fallback no navegador
+                    window.open(fallbackUrl, '_blank');
+                }, 2000);
+                
+            } catch (error) {
+                // Se der erro, abrir o fallback
+                window.open(fallbackUrl, '_blank');
+            }
+        } else {
+            // Desktop: abrir no navegador
+            window.open(urlConfig.web, '_blank');
+        }
+    } else {
+        alert('Link da rede social será configurado pelo administrador!');
+    }
+}
+
+function editarMural() {
+    alert('Funcionalidade de edição do mural será implementada em breve!');
+}
+
+// Sistema de Popup de Anúncios Inteligente
+{% if banners %}
+const banners = [
+    {% for banner in banners %}
+    {
+        titulo: "{{ banner.titulo|escapejs }}",
+        descricao: "{{ banner.descricao|escapejs }}",
+        imagem: "{% if banner.imagem %}{{ banner.imagem.url }}{% else %}{% static 'img/banner-placeholder.svg' %}{% endif %}",
+        link: "{{ banner.get_absolute_url }}",
+        telefone: "{{ banner.telefone|default:''|escapejs }}",
+        endereco: "{{ banner.endereco|default:''|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+console.log('Banners carregados:', banners);
+// mostrarDebugPopup('Banners encontrados: ' + banners.length); // COMENTADO PARA VERIFICAÇÃO FUTURA
+
+let bannerAtual = 0;
+let bannerInterval;
+let popupFechado = false;
+let popupTimeout;
+
+// Função para mostrar popup de anúncio
+function mostrarPopupAnuncio() {
+    console.log('Tentando mostrar popup...');
+    // mostrarDebugPopup('Tentando mostrar popup...'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    if (popupFechado || banners.length === 0) {
+        console.log('Popup fechado ou sem banners');
+        // mostrarDebugPopup('Popup fechado ou sem banners. Fechado: ' + popupFechado + ', Banners: ' + banners.length); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        return;
+    }
+    
+    const popup = document.getElementById('popup-anuncio');
+    const overlay = document.getElementById('popup-overlay');
+    
+    // mostrarDebugPopup('Elementos: Popup=' + !!popup + ', Overlay=' + !!overlay); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    if (!popup || !overlay) {
+        console.log('Elementos do popup não encontrados');
+        // mostrarDebugPopup('ERRO: Elementos não encontrados!'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        return;
+    }
+    
+    console.log('Mostrando popup...');
+    // mostrarDebugPopup('Mostrando popup...'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    // Mostrar overlay e popup
+    overlay.style.display = 'flex';
+    popup.style.opacity = '0';
+    
+    // mostrarDebugPopup('Overlay exibido. Aguardando fade in...'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    setTimeout(function() {
+        popup.style.opacity = '1';
+        // mostrarDebugPopup('Popup visível! Verificando banner...'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        
+        // Mostrar primeiro banner
+        mostrarBanner(0);
+        iniciarRotacao();
+        
+        // mostrarDebugPopup('Popup funcionando perfeitamente! 🎉'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    }, 100);
+}
+
+// Função para fechar popup
+function fecharPopup() {
+    console.log('Fechando popup...');
+    popupFechado = true;
+    pararRotacao();
+    
+    const popup = document.getElementById('popup-anuncio');
+    const overlay = document.getElementById('popup-overlay');
+    
+    if (popup && overlay) {
+        popup.style.opacity = '0';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+        }, 300);
+    }
+    
+    // Salvar no sessionStorage (não mostrar mais nesta sessão)
+    sessionStorage.setItem('popupAnuncioFechado', 'true');
+}
+
+// Função para mostrar banner específico
+function mostrarBanner(index) {
+    const banner = banners[index];
+    if (!banner) return;
+    
+    console.log('Mostrando banner:', banner.titulo);
+    // mostrarDebugPopup('Banner: ' + banner.titulo); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    // Debug da imagem
+    console.log('URL da imagem:', banner.imagem);
+    // mostrarDebugPopup('URL imagem: ' + banner.imagem); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    // Atualizar conteúdo do popup
+    const imagem = document.getElementById('popup-imagem');
+    const titulo = document.getElementById('popup-titulo');
+    const descricao = document.getElementById('popup-descricao');
+    
+    if (imagem) {
+        imagem.src = banner.imagem;
+        // mostrarDebugPopup('Imagem definida: ' + banner.imagem); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        
+        // Verificar se a imagem carregou
+        imagem.onload = function() {
+            // mostrarDebugPopup('✅ Imagem carregada com sucesso!'); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        };
+        
+        imagem.onerror = function() {
+            // mostrarDebugPopup('❌ ERRO ao carregar imagem: ' + banner.imagem); // COMENTADO PARA VERIFICAÇÃO FUTURA
+        };
+    }
+    
+    if (titulo) titulo.textContent = banner.titulo;
+    if (descricao) descricao.textContent = banner.descricao;
+    
+    // Atualizar informações do patrocinador
+    const popupInfo = document.getElementById('popup-info');
+    if (popupInfo) {
+        popupInfo.innerHTML = '';
+    
+    if (banner.telefone) {
+            popupInfo.innerHTML += `
+            <div class="col-6">
+                <i class="fas fa-phone"></i> ${banner.telefone}
+            </div>
+        `;
+    }
+    
+    if (banner.endereco) {
+            popupInfo.innerHTML += `
+            <div class="col-6">
+                <i class="fas fa-map-marker-alt"></i> ${banner.endereco}
+            </div>
+        `;
+        }
+    }
+    
+    // Atualizar link
+    const popupLink = document.getElementById('popup-link');
+    if (popupLink) {
+    if (banner.link && banner.link !== '#') {
+            popupLink.href = banner.link;
+            popupLink.style.display = 'inline-block';
+    } else {
+            popupLink.style.display = 'none';
+        }
+    }
+    
+    // Atualizar indicadores
+    document.querySelectorAll('.popup-indicator').forEach((indicator, i) => {
+        if (i === index) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function proximoBanner() {
+    bannerAtual = (bannerAtual + 1) % banners.length;
+    mostrarBanner(bannerAtual);
+}
+
+function bannerAnterior() {
+    bannerAtual = (bannerAtual - 1 + banners.length) % banners.length;
+    mostrarBanner(bannerAtual);
+}
+
+function iniciarRotacao() {
+    if (popupFechado) return;
+    
+    bannerInterval = setInterval(() => {
+        proximoBanner();
+    }, 5000); // Trocar a cada 5 segundos
+}
+
+function pararRotacao() {
+    if (bannerInterval) {
+        clearInterval(bannerInterval);
+    }
+}
+
+// Inicialização quando a página carrega
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM carregado, banners:', banners.length);
+    console.log('Verificando elementos do popup...');
+    
+    // mostrarDebugPopup('DOM carregado. Banners: ' + banners.length); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    // Verificar se elementos existem
+    const popup = document.getElementById('popup-anuncio');
+    const overlay = document.getElementById('popup-overlay');
+    const closeBtn = document.getElementById('popup-close');
+    
+    console.log('Popup encontrado:', !!popup);
+    console.log('Overlay encontrado:', !!overlay);
+    console.log('Botão fechar encontrado:', !!closeBtn);
+    
+    // mostrarDebugPopup('Elementos: Popup=' + !!popup + ', Overlay=' + !!overlay + ', Close=' + !!closeBtn); // COMENTADO PARA VERIFICAÇÃO FUTURA
+    
+    // Verificar se popup foi fechado nesta sessão
+    if (sessionStorage.getItem('popupAnuncioFechado') === 'true') {
+        console.log('Popup foi fechado nesta sessão');
+        return;
+    }
+    
+    // Agendar popup para aparecer após 5 segundos
+    console.log('Agendando popup para 5 segundos...');
+    popupTimeout = setTimeout(() => {
+        mostrarPopupAnuncio();
+    }, 5000);
+    
+    // Event listeners
+    if (closeBtn) {
+        closeBtn.addEventListener('click', fecharPopup);
+    }
+    
+    // Indicadores
+    document.querySelectorAll('.popup-indicator').forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+            bannerAtual = index;
+            mostrarBanner(bannerAtual);
+            pararRotacao();
+            iniciarRotacao();
+        });
+    });
+    
+    // Pausar rotação quando o mouse está sobre o popup
+    if (popup) {
+        popup.addEventListener('mouseenter', pararRotacao);
+        popup.addEventListener('mouseleave', iniciarRotacao);
+    }
+    
+    // Navegação com teclado
+    document.addEventListener('keydown', (e) => {
+        if (popupFechado) return;
+        
+        if (e.key === 'ArrowLeft') {
+            bannerAnterior();
+            pararRotacao();
+            iniciarRotacao();
+        } else if (e.key === 'ArrowRight') {
+            proximoBanner();
+            pararRotacao();
+            iniciarRotacao();
+        } else if (e.key === 'Escape') {
+            fecharPopup();
+        }
+    });
+    
+    // Fechar popup ao clicar fora
+    if (overlay) {
+        overlay.addEventListener('click', (e) => {
+            if (e.target.id === 'popup-overlay') {
+                fecharPopup();
+            }
+        });
+    }
+});
+
+// Função para mostrar popup novamente (pode ser chamada de outro lugar)
+window.mostrarPopupAnuncio = mostrarPopupAnuncio;
+
+
+{% endif %}
+
+// HTML do popup será inserido aqui
+</script>
+
+<!-- Popup de Anúncios Inteligente -->
+{% if banners %}
+<div id="popup-overlay" class="popup-overlay" style="display: none;">
+    <div id="popup-anuncio" class="popup-anuncio">
+        <!-- Cabeçalho do popup -->
+        <div class="popup-header">
+            <h5 class="popup-title">
+                <i class="fas fa-ad text-primary me-2"></i>
+                Patrocinadores
+            </h5>
+            <button id="popup-close" class="popup-close" title="Fechar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <!-- Conteúdo do popup -->
+        <div class="popup-content">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    <img id="popup-imagem" src="" alt="Anúncio" class="popup-imagem">
+                </div>
+                <div class="col-md-8">
+                    <div class="popup-info">
+                        <h4 id="popup-titulo" class="text-primary mb-2"></h4>
+                        <p id="popup-descricao" class="text-muted mb-3"></p>
+                        <div id="popup-info" class="row text-muted small mb-3">
+                            <!-- Informações do patrocinador -->
+                        </div>
+                        <div class="popup-actions">
+                            <a id="popup-link" href="#" class="btn btn-primary btn-sm" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> Visitar Site
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Indicadores de navegação -->
+        {% if banners|length > 1 %}
+        <div class="popup-indicators">
+            <div class="btn-group btn-group-sm" role="group">
+                {% for banner in banners %}
+                    <button type="button" class="btn btn-outline-primary popup-indicator" data-banner="{{ forloop.counter0 }}">
+                        <i class="fas fa-circle"></i>
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Controles de navegação -->
+        {% if banners|length > 1 %}
+        <div class="popup-navigation">
+            <button class="btn btn-outline-secondary btn-sm" onclick="bannerAnterior()" title="Anterior">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="proximoBanner()" title="Próximo">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Estilos CSS para o popup -->
+<style>
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.popup-anuncio {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow: hidden;
+    position: relative;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.popup-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 15px 20px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.popup-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.popup-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.popup-close:hover {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.popup-content {
+    padding: 20px;
+}
+
+.popup-imagem {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.popup-info {
+    padding-left: 20px;
+}
+
+.popup-actions {
+    margin-top: 15px;
+}
+
+.popup-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+.popup-navigation {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    pointer-events: none;
+}
+
+.popup-navigation button {
+    pointer-events: auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #dee2e6;
+    transition: all 0.2s ease;
+}
+
+.popup-navigation button:hover {
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .popup-anuncio {
+        width: 95%;
+        margin: 20px;
+    }
+    
+    .popup-content .row {
+        flex-direction: column;
+    }
+    
+    .popup-info {
+        padding-left: 0;
+        padding-top: 20px;
+    }
+    
+    .popup-imagem {
+        height: 150px;
+    }
+}
+</style>
+
+{% endblock %} 
